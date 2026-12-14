@@ -6,5 +6,5 @@
 // настоящую защиту данных даёт Supabase (хеши паролей, политики RLS).
 // Секретный ключ сюда вставлять НЕЛЬЗЯ — только на сервере, когда она появится.
 // ============================================================
-const SUPABASE_URL = "https://zvppibyqvxmitnvjtyzv.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_AI32-Mq3VHRhk-oQKPSC9w_ji_Rl6oS";
+window.SUPABASE_URL = "https://zvppibyqvxmitnvjtyzv.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_AI32-Mq3VHRhk-oQKPSC9w_ji_Rl6oS";
