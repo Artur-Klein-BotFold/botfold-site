@@ -238,10 +238,10 @@ body::before{
 
   if (sb) {
     sb.auth.getSession().then(function(r){
-      if (r && r.data && r.data.session) window.location.replace("internal.html");
+      if (r && r.data && r.data.session) window.location.replace("index.html");
     });
     sb.auth.onAuthStateChange(function(evt){
-      if (evt === "SIGNED_IN") window.location.replace("internal.html");
+      if (evt === "SIGNED_IN") window.location.replace("index.html");
     });
   }
 
@@ -290,7 +290,7 @@ body::before{
       sb.auth.verifyOtp({ email: otpEmail, token: tok, type: "email" })
         .then(function(res){
           if (res.error) { idle(); setMsg("Код не подошёл или устарел. Запроси новый.", false); return; }
-          window.location.replace("internal.html");
+          window.location.replace("index.html");
         })
         .catch(function(){ idle(); setMsg("Код не подошёл. Запроси новый код."); });
       return;
@@ -325,7 +325,7 @@ body::before{
           setMsg(t, false);
           return;
         }
-        if (res.data && res.data.session) window.location.replace("internal.html");
+        if (res.data && res.data.session) window.location.replace("index.html");
         else setMsg("Аккаунт создан, " + name + "! Открой письмо от Botfold (Supabase Auth) и подтверди почту — потом войди паролем или кодом.", true);
       }).catch(function(){ idle(); setMsg("Нет связи с сервером аккаунтов. Проверь интернет и попробуй ещё раз."); });
       return;
@@ -338,7 +338,7 @@ body::before{
       .then(function(res){
         idle();
         if (res.error) { setMsg("Неверная почта или пароль. Можно войти и по коду с почты.", false); return; }
-        window.location.replace("internal.html");
+        window.location.replace("index.html");
       })
       .catch(function(){ idle(); setMsg("Нет связи с сервером аккаунтов. Проверь интернет и попробуй ещё раз."); });
   });
