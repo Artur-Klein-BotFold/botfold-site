@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админка — BotFold</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0817; --panel:rgba(22,17,38,.72); --line:rgba(255,255,255,.09);
+  --txt:#eef1f7; --muted:#a3acc2;
+}
+body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg); color:var(--txt); min-height:100vh; padding:24px; position:relative}
+body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(680px 420px at 18% -8%, rgba(42,171,238,.16), transparent 60%),
+    radial-gradient(760px 520px at 86% 110%, rgba(124,92,255,.18), transparent 62%)}
+.topline{position:fixed; top:0; left:0; right:0; height:4px;
+  background:linear-gradient(90deg,#2aabee,#7c5cff,#e06bff,#2aabee);
+  background-size:300% 100%; animation:flow 8s linear infinite; z-index:3}
+@keyframes flow{0%{background-position:0 0}100%{background-position:300% 0}}
+.wrap{position:relative; z-index:1; max-width:980px; margin:0 auto; padding-top:26px}
+.brand{display:flex; align-items:center; gap:10px; margin-bottom:24px}
+.brand img{width:36px; height:36px; border-radius:10px}
+.brand b{font-family:'Unbounded',sans-serif; font-size:19px}
+.brand b em{font-style:normal; background:linear-gradient(90deg,#2aabee,#7c5cff,#e06bff,#2aabee);
+  background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:flow 8s linear infinite}
+.brand .tag{margin-left:auto; color:var(--muted); font-size:13px}
+.tabs{display:flex; gap:8px; background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:14px; padding:5px; margin-bottom:18px; flex-wrap:wrap}
+.tabs button{flex:1; min-width:110px; border:0; cursor:pointer; font:inherit; font-weight:700; font-size:14px; color:var(--muted);
+  background:transparent; padding:10px 0; border-radius:10px; transition:color .2s, background .25s}
+.tabs button.on{color:#fff; background:linear-gradient(90deg,rgba(42,171,238,.28),rgba(124,92,255,.32));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:24px;
+  backdrop-filter:blur(24px) saturate(1.8); -webkit-backdrop-filter:blur(24px) saturate(1.8);
+  box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.09)}
+.h{font-family:'Unbounded',sans-serif; font-size:19px; margin-bottom:6px}
+.p{color:var(--muted); font-size:14px; line-height:1.65}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
+.stat{background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:16px; padding:16px}
+.stat .n{font-family:'Unbounded',sans-serif; font-size:26px; font-weight:700; margin-bottom:4px}
+.stat .t{color:var(--muted); font-size:12.5px}
+table{width:100%; border-collapse:collapse; font-size:13.5px}
+th{color:var(--muted); font-weight:600; text-align:left; padding:8px 10px; border-bottom:1px solid var(--line)}
+td{padding:9px 10px; border-bottom:1px solid rgba(255,255,255,.05); word-break:break-word}
+tr:hover td{background:rgba(255,255,255,.03)}
+.scroll{overflow-x:auto}
+.search{width:100%; max-width:320px; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:11px;
+  padding:9px 13px; color:var(--txt); font:inherit; outline:none; margin-bottom:12px}
+.search:focus{border-color:rgba(124,92,255,.6)}
+.badge{display:inline-block; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:700}
+.b-pub{background:rgba(72,219,142,.15); color:#7ee2a8; border:1px solid rgba(72,219,142,.35)}
+.b-draft{background:rgba(255,255,255,.07); color:var(--muted); border:1px solid var(--line)}
+.f{margin-bottom:12px}
+.f label{display:block; color:var(--muted); font-size:12.5px; margin-bottom:6px; letter-spacing:.03em}
+.f input,.f textarea{width:100%; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:11px;
+  padding:10px 13px; color:var(--txt); font:inherit; outline:none; transition:border-color .2s}
+.f input:focus,.f textarea:focus{border-color:rgba(124,92,255,.6)}
+.f textarea{resize:vertical; min-height:96px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.grid3{display:grid; grid-template-columns:2fr 1fr; gap:12px}
+.btn{border:0; background:linear-gradient(135deg,#2aabee,#7c5cff); color:#fff; font:inherit; font-weight:700;
+  font-size:13.5px; padding:10px 18px; border-radius:11px; cursor:pointer; transition:filter .2s, transform .15s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn.danger{background:linear-gradient(135deg,#ff5a6e,#c4374b)}
+.btn.ghost{background:transparent; border:1px solid var(--line); color:var(--muted)}
+.btn.ghost:hover{color:#fff; border-color:rgba(124,92,255,.5); background:rgba(124,92,255,.08)}
+.btnline{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap}
+.star{cursor:pointer; font-size:22px; color:#5a6072; background:transparent; border:0; padding:0 3px; transition:color .15s, transform .15s}
+.star.on{color:#ffc94d}
+.star:hover{transform:scale(1.15)}
+.ok{color:#7ee2a8}
+.err{color:#ff8d8d}
+.msg{font-size:13.5px; margin-top:10px; min-height:18px}
+.hidden{display:none!important}
+.blockline{margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,.06)}
+.revcards{display:flex; flex-direction:column; gap:12px}
+.revc{background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+.revc .top{display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap}
+.revc .stars{color:#ffc94d; font-size:14px; letter-spacing:1px}
+.revc .who{font-weight:800}
+.revc .role{color:var(--muted); font-size:12.5px}
+.revc .body{font-size:14px; line-height:1.6; color:#dde3ef}
+.revc .acts{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
+@media (max-width:640px){ .grid2,.grid3{grid-template-columns:1fr} .card{padding:18px 14px} }
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<div class="wrap">
+  <div class="brand">
+    <img src="data:image/png;base64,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" alt="BotFold">
+    <b>Bot<em>Fold</em></b>
+    <span class="tag" id="whoLine">Админ-панель</span>
+  </div>
+  <div class="hidden" id="gate">
+    <div class="card">
+      <h2 class="h">Доступ только для админов</h2>
+      <p class="p">Твой аккаунт есть, но он не в списке админов. Проверь, что твой User UID добавлен в таблицу admins (шаг 5 в botfold-admin-setup.sql). Если добавил недавно — просто перезайди.</p>
+      <div class="btnline">
+        <a class="btn" href="profile.html">В профиль</a>
+        <a class="btn ghost" href="index.html">На сайт</a>
+      </div>
+    </div>
+  </div>
+  <div class="hidden" id="dash">
+    <div class="tabs">
+      <button type="button" id="tabO" class="on">Обзор</button>
+      <button type="button" id="tabU">Пользователи</button>
+      <button type="button" id="tabR">Отзывы</button>
+    </div>
+    <section id="scrO">
+      <div class="card">
+        <h2 class="h">Обзор</h2>
+        <p class="p" style="margin-bottom:16px">Живые счётчики из базы. Обновляются при каждом открытии админки.</p>
+        <div class="stats">
+          <div class="stat"><div class="n" id="nUsers">—</div><div class="t">аккаунтов всего</div></div>
+          <div class="stat"><div class="n" id="nToday">—</div><div class="t">регистраций за 24 ч</div></div>
+          <div class="stat"><div class="n" id="nReviews">—</div><div class="t">отзывов всего</div></div>
+          <div class="stat"><div class="n" id="nPub">—</div><div class="t">опубликовано</div></div>
+        </div>
+        <p class="p" id="lastSignup" style="margin-top:14px"></p>
+      </div>
+    </section>
+    <section id="scrU" class="hidden">
+      <div class="card">
+        <h2 class="h">Пользователи</h2>
+        <input class="search" id="q" placeholder="Поиск по имени или почте…">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Почта</th><th>Имя</th><th>Фамилия</th><th>Телефон</th><th>Зарегистрирован</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="scrR" class="hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2 class="h">Добавить отзыв</h2>
+        <div class="grid2">
+          <div class="f"><label for="rName">Имя клиента</label><input id="rName" placeholder="Например: Макс"></div>
+          <div class="f"><label for="rRole">Подпись <i>(роль или проект)</i></label><input id="rRole" placeholder="Например: бот для записи клиентов"></div>
+        </div>
+        <div class="f"><label>Оценка</label><div id="stars"></div></div>
+        <div class="f"><label for="rBody">Текст отзыва</label><textarea id="rBody" placeholder="Что понравилось, как проходила работа…"></textarea></div>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;cursor:pointer">
+          <input type="checkbox" id="rPub" checked style="width:auto"> Опубликовать сразу — отзыв появится на сайте
+        </label>
+        <div class="btnline"><button type="button" class="btn" id="rAdd">Добавить отзыв</button></div>
+      </div>
+      <div class="card">
+        <h2 class="h">Все отзывы</h2>
+        <p class="p" style="margin-bottom:14px">Неопубликованные не видны на сайте. Отзыв можно в любой момент включить или убрать.</p>
+        <div class="revcards" id="revList"></div>
+      </div>
+    </section>
+  </div>
+  <p class="p" id="msg" style="margin-top:14px"></p>
+  <div class="btnline" style="margin-top:18px">
+    <a class="btn ghost" href="index.html">Открыть сайт</a>
+    <a class="btn ghost" href="profile.html">Профиль</a>
+    <button type="button" class="btn ghost" id="out">Выйти</button>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var gate=$("gate"), dash=$("dash"), whoLine=$("whoLine"), msgEl=$("msg"),
+      tabO=$("tabO"), tabU=$("tabU"), tabR=$("tabR"),
+      scrO=$("scrO"), scrU=$("scrU"), scrR=$("scrR");
+
+  var sb = null;
+  try { sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); }
+  catch(e){ sb = null; }
+  if (!sb) { gate.classList.remove("hidden"); whoLine.textContent = "нет конфига"; return; }
+
+  function setMsg(t, ok){ msgEl.textContent = t; msgEl.className = "p " + (ok ? "ok" : "err"); }
+  function fmtDate(s){
+    if (!s) return "—";
+    var d = new Date(s);
+    return d.toLocaleDateString("ru-RU", { day:"numeric", month:"short", year:"numeric" })
+      + " " + d.toLocaleTimeString("ru-RU", { hour:"2-digit", minute:"2-digit" });
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  tabO.addEventListener("click", function(){ show("o"); });
+  tabU.addEventListener("click", function(){ show("u"); });
+  tabR.addEventListener("click", function(){ show("r"); });
+  function show(t){
+    tabO.className = t==="o" ? "on" : "";
+    tabU.className = t==="u" ? "on" : "";
+    tabR.className = t==="r" ? "on" : "";
+    scrO.className = t==="o" ? "" : "hidden";
+    scrU.className = t==="u" ? "" : "hidden";
+    scrR.className = t==="r" ? "" : "hidden";
+  }
+
+  var users = [];
+  var reviews = [];
+  var starsVal = 5;
+
+  function renderStarsPick(){
+    var box = $("stars"); box.innerHTML = "";
+    for (var i=1; i<=5; i++){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "star" + (i <= starsVal ? " on" : "");
+      b.textContent = "★"; b.setAttribute("aria-label", i + " из 5");
+      (function(v){ b.addEventListener("click", function(){ starsVal = v; renderStarsPick(); }); })(i);
+      box.appendChild(b);
+    }
+  }
+  renderStarsPick();
+
+  function renderUsers(){
+    var q = $("q").value.trim().toLowerCase();
+    var rows = users.filter(function(u){
+      var hay = [u.email, u.first_name, u.last_name, u.phone].join(" ").toLowerCase();
+      return !q || hay.indexOf(q) !== -1;
+    });
+    var body = $("usersBody");
+    body.innerHTML = "";
+    if (!rows.length){
+      body.innerHTML = "<tr><td colspan='5' style='color:var(--muted)'>Ничего не нашлось.</td></tr>";
+      return;
+    }
+    rows.forEach(function(u){
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + esc(u.email || "—") + "</td>"
+        + "<td>" + esc(u.first_name || "—") + "</td>"
+        + "<td>" + esc(u.last_name || "—") + "</td>"
+        + "<td>" + esc(u.phone || "—") + "</td>"
+        + "<td>" + esc(fmtDate(u.created_at)) + "</td>";
+      body.appendChild(tr);
+    });
+  }
+  $("q").addEventListener("input", renderUsers);
+
+  function starStr(n){ return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
+
+  function renderReviews(){
+    var list = $("revList"); list.innerHTML = "";
+    if (!reviews.length){
+      list.innerHTML = "<p class='p'>Отзывов пока нет — добавь первый через форму выше.</p>";
+      return;
+    }
+    reviews.forEach(function(r){
+      var card = document.createElement("div"); card.className = "revc";
+      var top = document.createElement("div"); top.className = "top";
+      top.innerHTML = "<span class='who'>" + esc(r.author_name) + "</span>"
+        + "<span class='role'>" + esc(r.author_role || "") + "</span>"
+        + "<span class='stars'>" + starStr(r.stars) + "</span>"
+        + "<span class='badge " + (r.published ? "b-pub" : "b-draft") + "'>"
+        + (r.published ? "на сайте" : "черновик") + "</span>";
+      var body = document.createElement("div"); body.className = "body"; body.textContent = r.body || "";
+      var acts = document.createElement("div"); acts.className = "acts";
+      var bPub = document.createElement("button"); bPub.type="button";
+      bPub.className = "btn" + (r.published ? " ghost" : "");
+      bPub.textContent = r.published ? "Скрыть с сайта" : "Опубликовать";
+      bPub.addEventListener("click", function(){ togglePub(r, !r.published); });
+      var bDel = document.createElement("button"); bDel.type="button";
+      bDel.className = "btn danger"; bDel.textContent = "Удалить";
+      bDel.addEventListener("click", function(){ delReview(r); });
+      acts.appendChild(bPub); acts.appendChild(bDel);
+      card.appendChild(top); card.appendChild(body); card.appendChild(acts);
+      list.appendChild(card);
+    });
+  }
+
+  function togglePub(r, val){
+    setMsg("Сохраняем…", true);
+    sb.from("reviews").update({ published: val }).eq("id", r.id)
+      .then(function(res){
+        if (res.error) { setMsg("Не сохранилось: " + res.error.message, false); return; }
+        loadReviews();
+        setMsg(val ? "Отзыв опубликован — он уже на сайте." : "Отзыв скрыт с сайта.", true);
+      });
+  }
+  function delReview(r){
+    if (!confirm("Удалить отзыв от «" + r.author_name + "» безвозвратно?")) return;
+    setMsg("Удаляем…", true);
+    sb.from("reviews").delete().eq("id", r.id)
+      .then(function(res){
+        if (res.error) { setMsg("Не удалилось: " + res.error.message, false); return; }
+        loadReviews(); loadStats();
+        setMsg("Отзыв удалён.", true);
+      });
+  }
+
+  $("rAdd").addEventListener("click", function(){
+    var name = $("rName").value.trim(), role = $("rRole").value.trim(), body = $("rBody").value.trim();
+    if (name.length < 2) { setMsg("Имя клиента — минимум 2 символа.", false); return; }
+    if (body.length < 5) { setMsg("Текст отзыва слишком короткий.", false); return; }
+    setMsg("Добавляем…", true);
+    sb.from("reviews").insert({
+      author_name: name, author_role: role, stars: starsVal,
+      body: body, published: $("rPub").checked
+    }).then(function(res){
+      if (res.error) { setMsg("Не добавилось: " + res.error.message, false); return; }
+      $("rName").value = ""; $("rRole").value = ""; $("rBody").value = "";
+      starsVal = 5; renderStarsPick();
+      loadReviews(); loadStats();
+      setMsg($("rPub").checked ? "Отзыв добавлен и опубликован." : "Отзыв добавлен как черновик.", true);
+    });
+  });
+
+  function loadStats(){
+    sb.from("profiles").select("*", { count:"exact", head:true })
+      .then(function(r){ $("nUsers").textContent = (r && r.count != null) ? r.count : "—"; });
+    sb.from("reviews").select("*", { count:"exact", head:true })
+      .then(function(r){ $("nReviews").textContent = (r && r.count != null) ? r.count : "—"; });
+    sb.from("reviews").select("*", { count:"exact", head:true }).eq("published", true)
+      .then(function(r){ $("nPub").textContent = (r && r.count != null) ? r.count : "—"; });
+    var dayAgo = new Date(Date.now() - 86400000).toISOString();
+    sb.from("profiles").select("*", { count:"exact", head:true }).gte("created_at", dayAgo)
+      .then(function(r){ $("nToday").textContent = (r && r.count != null) ? r.count : "—"; });
+    sb.from("profiles").select("email, first_name, created_at").order("created_at", { ascending:false }).limit(1)
+      .then(function(r){
+        var row = r && r.data && r.data[0];
+        if (row) $("lastSignup").textContent = "Последняя регистрация: "
+          + (row.first_name || "без имени") + " (" + (row.email || "—") + "), " + fmtDate(row.created_at) + ".";
+      });
+  }
+  function loadUsers(){
+    sb.from("profiles").select("*").order("created_at", { ascending:false }).limit(500)
+      .then(function(r){ users = (r && r.data) || []; renderUsers(); });
+  }
+  function loadReviews(){
+    sb.from("reviews").select("*").order("created_at", { ascending:false }).limit(200)
+      .then(function(r){ reviews = (r && r.data) || []; renderReviews(); });
+  }
+
+  $("out").addEventListener("click", function(){
+    sb.auth.signOut().then(function(){ window.location.replace("auth.html"); });
+  });
+
+  sb.auth.getSession().then(function(r){
+    var s = r && r.data && r.data.session;
+    if (!s) { window.location.replace("auth.html"); return; }
+    var u = s.user || {};
+    sb.from("admins").select("*").eq("user_id", u.id)
+      .then(function(res){
+        var isAdm = res && res.data && res.data.length > 0;
+        if (!isAdm) { gate.classList.remove("hidden"); return; }
+        whoLine.textContent = "Админ-панель · " + (u.email || "");
+        dash.classList.remove("hidden");
+        loadStats(); loadUsers(); loadReviews();
+      });
+  });
+})();
+</script>
+</body>
+</html>
