@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BotFold 10.1: авто-проверка кода входа, понятные ошибки регистрации, фикс пустого экрана -->
+<!-- BotFold 10.2: авто-проверка кода входа, понятные ошибки регистрации, фикс пустого экрана -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -343,13 +343,14 @@ body::before{
     setTimeout(function(){ verifyOtpNow(code); }, 150);
   }
 
-  function switchToIn(prefill){
+  function switchToIn(prefill, mText, mKind){
     mode = "in";
     inMethod = "pw";
     mPw.className = "on"; mCode.className = "";
     if (typeof prefill === "string" && prefill) em.value = prefill;
     paint();
     pw.focus();
+    if (mText) setMsg(mText, mKind || "err");
   }
 
   function humanError(e){
@@ -396,16 +397,14 @@ body::before{
         if (res.error) {
           var emsg = ((res.error && res.error.message) || "").toLowerCase();
           if (emsg.indexOf("already registered") !== -1 || emsg.indexOf("already exists") !== -1) {
-            setMsg("Эта почта уже привязана к аккаунту BotFold. Войди паролем или кодом — переношу тебя на «Вход»…", "err");
-            setTimeout(function(){ switchToIn(email); }, 1800);
+            switchToIn(email, "Эта почта уже привязана к аккаунту BotFold. Введи пароль или запроси код на почту — она уже вписана в поле выше.", "err");
             return;
           }
           setMsg(humanError(res.error), "err");
           return;
         }
-        if (res.data && res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) {
-          setMsg("Аккаунт с такой почтой уже есть. Войди паролем или кодом — переношу тебя на «Вход»…", "err");
-          setTimeout(function(){ switchToIn(email); }, 1600);
+        if (res.data && res.data.user && (!res.data.user.identities || (Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0))) {
+          switchToIn(email, "Аккаунт с такой почтой уже есть. Введи пароль или запроси код на почту — она уже вписана в поле выше.", "err");
           return;
         }
         if (res.data && res.data.session) { window.location.replace("index.html"); return; }
