@@ -640,31 +640,31 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
   }
   function updateOrdStats(){
     var el = $("ordStats"); if (!el) return;
-    if (orders.errorShown) return;
     var paid = ["Оплачен","В работе","На тесте","Домен зарегистрирован","Готов"], sum = 0, n = 0;
     orders.forEach(function(o){ if (paid.indexOf(o.status) >= 0){ sum += +o.price || 0; n++; } });
     el.innerHTML = "Всего заказов: <b>" + orders.length + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
+  }
   function loadOrders(){
-  $("ordersList").innerHTML = "<p class='p'>Загрузка…</p>";
-  sb.from("orders").select("*").order("created_at", { ascending:false }).limit(200).then(function(r){
-    if (r.error){
-      console.warn("orders: сортировка не прошла:", r.error.message);
-      sb.from("orders").select("*").limit(200).then(function(r2){
-        if (r2.error){
-          orders = [];
-          $("ordersList").innerHTML = "<p class='p err'>Не загрузилось: " + esc(why(r2.error)) + "</p>";
-          $("ordStats").textContent = "Статистика недоступна.";
-          return;
-        }
-        orders = r2.data || [];
-        renderOrders();
-      });
-      return;
-    }
-    orders = r.data || [];
-    renderOrders();
-  });
-}
+    $("ordersList").innerHTML = "<p class='p'>Загрузка…</p>";
+    sb.from("orders").select("*").order("created_at", { ascending:false }).limit(200).then(function(r){
+      if (r.error){
+        console.warn("orders: сортировка не прошла:", r.error.message);
+        sb.from("orders").select("*").limit(200).then(function(r2){
+          if (r2.error){
+            orders = [];
+            $("ordersList").innerHTML = "<p class='p err'>Не загрузилось: " + esc(why(r2.error)) + "</p>";
+            $("ordStats").textContent = "Статистика недоступна: см. ошибку выше.";
+            return;
+          }
+          orders = r2.data || [];
+          renderOrders();
+        });
+        return;
+      }
+      orders = r.data || [];
+      renderOrders();
+    });
+  }
   $("ordersList").addEventListener("change", function(e){
     var s = e.target; if (s.tagName !== "SELECT") return;
     sb.from("orders").update({ status: s.value }).eq("id", s.getAttribute("data-id")).then(function(){ loadOrders(); });
