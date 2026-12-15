@@ -493,16 +493,18 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     var name = $("rName").value.trim(), body = $("rBody").value.trim();
     if (name.length < 2) { setMsg("Имя клиента — минимум 2 символа.", false); return; }
     if (body.length < 5) { setMsg("Текст отзыва слишком короткий.", false); return; }
+    $("rAdd").disabled = true;
     setMsg("Добавляем…", true);
     sb.from("reviews").insert({
       author_name: name, author_role: $("rRole").value.trim(), stars: starsVal,
       body: body, published: $("rPub").checked
     }).then(function(res){
+      $("rAdd").disabled = false;
       if (res.error) { setMsg("Не добавилось: " + why(res.error), false); return; }
       $("rName").value = ""; $("rRole").value = ""; $("rBody").value = "";
       starsVal = 5; renderStarsPick();
       loadReviews(); setMsg($("rPub").checked ? "Отзыв добавлен и опубликован." : "Отзыв добавлен как черновик.", true);
-    });
+    }).catch(function(){ $("rAdd").disabled = false; setMsg("Ошибка сети — попробуй ещё раз.", false); });
   });
 
   /* ── ПРОЕКТЫ ── */
@@ -556,15 +558,17 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
   $("pAdd").addEventListener("click", function(){
     var email = $("pEmail").value.trim(), title = $("pTitle").value.trim();
     if (!email || !title) { setMsg("Укажи почту клиента и название проекта.", false); return; }
+    $("pAdd").disabled = true;
     setMsg("Сохраняем…", true);
     sb.from("projects").insert({
       owner_email: email, title: title, kind: $("pKind").value,
       url: $("pUrl").value.trim(), note: $("pNote").value.trim(), status: $("pStatus").value
     }).then(function(r){
+      $("pAdd").disabled = false;
       if (r.error) { setMsg("Не сохранилось: " + why(r.error), false); return; }
       $("pEmail").value = ""; $("pTitle").value = ""; $("pUrl").value = ""; $("pNote").value = "";
       loadProjects(); setMsg("Проект добавлен — клиент увидит его в профиле.", true);
-    });
+    }).catch(function(){ $("pAdd").disabled = false; setMsg("Ошибка сети — попробуй ещё раз.", false); });
   });
 
   /* ── ЗАКАЗЫ ── */

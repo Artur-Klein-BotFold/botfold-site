@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- BotFold test page: диагностика для тестировщиков. В поисковики не индексируется. -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Диагностика — BotFold</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0b0817;--panel:rgba(22,17,38,.72);--line:rgba(255,255,255,.09);--txt:#eef1f7;--muted:#a3acc2;--ok:#3ddc84;--bad:#ff5c7a;--warn:#ffb84d}
+html,body{height:100%}
+body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;position:relative;overflow-x:auto}
+body::before{content:'';position:fixed;inset:0;z-index:0;opacity:.5;pointer-events:none;background:radial-gradient(420px 680px at 18% -8%,rgba(42,171,238,.16),transparent 60%),radial-gradient(520px 760px at 86% 110%,rgba(124,92,255,.18),transparent 62%),radial-gradient(260px 420px at 70% 20%,rgba(224,107,255,.07),transparent 70%)}
+.wrap{position:relative;z-index:1;width:100%;max-width:760px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:34px 30px;animation:pop .5s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand span{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700}
+.brand span b{color:#7c5cff}
+h1{font-family:'Unbounded',sans-serif;font-size:24px;text-align:center;margin:8px 0 6px}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:22px}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2aabee,#7c5cff);transition:width .4s ease}
+.group{margin:18px 0 6px;font-family:'Unbounded',sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);margin-top:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#56607a;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.dot.ok{background:var(--ok);box-shadow:0 0 10px rgba(61,220,132,.5)}
+.dot.bad{background:var(--bad);box-shadow:0 0 10px rgba(255,92,122,.5)}
+.dot.warn{background:var(--warn);box-shadow:0 0 10px rgba(255,184,77,.5)}
+.row .name{font-weight:700;font-size:14.5px}
+.row .note{margin-left:auto;color:var(--muted);font-size:12.5px;text-align:right}
+.env{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px;color:var(--muted);font-size:13px;line-height:1.7}
+.env b{color:var(--txt)}
+.actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+button{flex:1;min-width:180px;border:none;border-radius:14px;padding:14px 18px;font-family:'Manrope',sans-serif;font-weight:800;font-size:15px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#2aabee,#7c5cff);box-shadow:0 8px 24px rgba(84,98,255,.35);transition:transform .15s ease,opacity .15s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.98)}
+button.ghost{background:none;border:1px solid var(--line);box-shadow:none;color:var(--txt)}
+button:disabled{opacity:.55;cursor:default;transform:none}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+.foot a{color:#7cc4ff;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="brand"><img src="/favicon.png" alt="" onerror="this.style.display='none'"><span>Bot<b>Fold</b></span></div>
+    <h1>Диагностика сайта</h1>
+    <div class="sub">Страница для тестировщиков: проверяет базу, страницы и файлы сайта. В поисковики не попадает.</div>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="list"></div>
+    <div class="env" id="env"></div>
+    <div class="actions">
+      <button id="copy">Скопировать отчёт</button>
+      <button class="ghost" onclick="location.reload()">Прогнать заново</button>
+    </div>
+    <div class="foot"><a href="/">← на главную BotFold</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var rows=[],total=0,done=0;
+  function add(name,group){var g=document.querySelector('[data-g="'+group+'"]');if(!g){g=document.createElement('div');g.className='group';g.dataset.g=group;g.textContent=group;document.getElementById('list').appendChild(g);}var r=document.createElement('div');r.className='row';r.innerHTML='<span class="dot"></span><span class="name">'+name+'</span><span class="note">проверяю…</span>';g.appendChild(r);rows.push(r);total++;return r;}
+  function set(r,state,note){var d=r.querySelector('.dot');d.className='dot '+state;r.querySelector('.note').textContent=note;done++;document.getElementById('bar').style.width=Math.round(done/total*100)+'%';}
+  function grp(t){var g=document.createElement('div');g.className='group';g.dataset.g=t;g.textContent=t;document.getElementById('list').appendChild(g);}
+  grp('Конфигурация');
+  grp('База данных');
+  grp('Страницы и файлы');
+
+  // 1. Конфиг
+  var cfg=window.SUPABASE_CONFIG||window.sbConfig||null;
+  var url=(cfg&&cfg.url)||(window.SUPABASE_URL||'');
+  var key=(cfg&&(cfg.anonKey||cfg.key||cfg.anon))||(window.SUPABASE_ANON_KEY||'');
+  var rCfg=add('supabase-config.js подключён','Конфигурация');
+  set(rCfg,(url&&key)?'ok':'bad',(url&&key)?'URL и ключ найдены':'не настроен');
+  var sb=null;
+  if(url&&key&&window.supabase&&window.supabase.createClient){try{sb=window.supabase.createClient(url,key);}catch(e){}}
+
+  // 2. Таблицы
+  var tables=[['profiles','Профили пользователей'],['orders','Заказы с сайта'],['reviews','Отзывы'],['projects','Проекты клиентов'],['admins','Список админов']];
+  tables.forEach(function(t){
+    var r=add(t[1]+' (таблица '+t[0]+')','База данных');
+    if(!sb){set(r,'bad','нет подключения');return;}
+    sb.from(t[0]).select('*',{count:'exact',head:true}).then(function(res){
+      if(res.error){set(r,'bad',res.error.message||'ошибка доступа');}
+      else{var n=res.count;var st=(n===0)?'warn':(n>0?'ok':'warn');set(r,(n===0)?'warn':'ok',(n===0)?'отвечает, записей пока 0':('отвечает, записей: '+n));}
+    }).catch(function(){set(r,'bad','нет ответа');});
+  });
+
+  // 3. Страницы
+  var pages=[['/','Главная'],['/auth.html','Вход и регистрация'],['/profile.html','Профиль'],['/admin.html','Админка'],['/robots.txt','robots.txt'],['/sitemap.xml','sitemap.xml'],['/favicon.ico','Иконка сайта'],['/og-image.png','Превью для ссылок']];
+  pages.forEach(function(p){
+    var r=add(p[1],'Страницы и файлы');
+    fetch(p[0],{method:'HEAD',cache:'no-store'}).then(function(resp){
+      var ok=resp.ok;var note=(resp.status===200)?'открывается, 200':('HTTP '+resp.status+(resp.status===404?' — файл не найден':''));
+      set(r,ok?'ok':(resp.status===404?'bad':'warn'),note);
+      if(p[0]==='/og-image.png'&&resp.status===404){r.querySelector('.note').textContent='нет файла (не критично)';r.querySelector('.dot').className='dot warn';}
+    }).catch(function(){set(r,'bad','нет ответа');});
+  });
+
+  // 4. Кто вошёл
+  var rWho=add('Текущая сессия','Конфигурация');
+  if(sb&&sb.auth){sb.auth.getSession().then(function(res){
+    var u=res&&res.data&&res.data.user;
+    if(u){set(rWho,'ok','вошёл: '+u.email);}
+    else{set(rWho,'warn','не вошёл (гость)');}
+  });}else{set(rWho,'warn','не проверено');}
+
+  // 5. Окружение
+  var d=new Date();
+  document.getElementById('env').innerHTML=
+    '<b>Окружение теста.</b><br>'+
+    'Браузер: '+navigator.userAgent+'<br>'+
+    'Экран: '+screen.width+'×'+screen.height+' (окно '+window.innerWidth+'×'+window.innerHeight+')<br>'+
+    'Язык: '+(navigator.language||'—')+' · Дата и время: '+d.toLocaleString('ru-RU')+'<br>'+
+    'Адрес: '+location.href;
+
+  // 6. Отчёт
+  document.getElementById('copy').addEventListener('click',function(){
+    var out=['Отчёт диагностики BotFold','Адрес: '+location.href,'Дата: '+d.toLocaleString('ru-RU'),'','— Результаты —'];
+    document.querySelectorAll('#list .group').forEach(function(g){out.push('');out.push(g.textContent+':');g.querySelectorAll('.row').forEach(function(r){var st={ok:'[OK]',bad:'[ОШИБКА]',warn:'[ВНИМАНИЕ]'}[r.querySelector('.dot').className.split(' ')[1]]||'[?]';out.push('  '+st+' '+r.querySelector('.name').textContent+' — '+r.querySelector('.note').textContent);});});
+    out.push('');out.push('Браузер: '+navigator.userAgent);
+    navigator.clipboard.writeText(out.join('\n')).then(function(){
+      var b=document.getElementById('copy');b.textContent='Скопировано ✓';setTimeout(function(){b.textContent='Скопировать отчёт';},1800);
+    }).catch(function(){alert('Не удалось скопировать. Откройте консоль браузера (F12).');});
+  });
+})();
+</script>
+</body>
+</html>

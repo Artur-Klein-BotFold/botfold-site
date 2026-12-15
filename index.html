@@ -1330,6 +1330,7 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
               <div class="f"><label>Почта</label><input type="email" id="ctzEmail" maxlength="80" placeholder="например, ivan@mail.ru" required><em class="f-hint">по ней увидишь заказ в личном кабинете</em></div>
             </div>
             <div class="f"><label>Что нужно сделать</label><textarea id="ctzTask" rows="3" maxlength="800" placeholder="например: бот-каталог для пиццерии с приёмом заявок"></textarea></div>
+            <input type="text" id="ctzTrap" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
           </div>
         </div>
         <aside class="ctz-right">
@@ -2200,6 +2201,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
     });
   });
   var sb=null;try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){}
+  try{if(sb)sb.auth.getSession().then(function(gs){var u=gs&&gs.data&&gs.data.session&&gs.data.session.user;var em=$('ctzEmail');if(u&&u.email&&em&&!em.value)em.value=u.email;});}catch(e){}
   function showOk(order){
     var head='<b>Заказ оформлен!</b><p>Твой проект: <b>'+cur.kind+'</b> — '+fmt(cur.price)+', срок '+cur.days+plural(cur.days)+(cur.urgent?' (срочно)':'')+'.</p>';
     if(order)head+='<p>Заказ №'+order.id+' сохранён со статусом «Ожидает оплаты». После оплаты статус появится в личном кабинете <a href="profile.html">botfold.ru/profile</a>.</p>';
@@ -2210,15 +2212,19 @@ document.getElementById('year').textContent=new Date().getFullYear();
     if(window.showToast)showToast('Заказ оформлен!',true);
   }
   if(payBtn)payBtn.addEventListener('click',function(){
+    if(payBtn.dataset.busy==='1')return;
     var r=recalc();
     var g=function(id){var e=document.getElementById(id);return e?(e.value||'').trim():'';};
     var name=g('ctzName'),sur=g('ctzSur'),phone=g('ctzPhone'),email=g('ctzEmail'),task=g('ctzTask');
     if(!name){if(window.showToast)showToast('Укажи имя',false);return;}
     if((phone.replace(/\D/g,'')||'').length<10){if(window.showToast)showToast('Проверь номер телефона',false);return;}
     if(!email||email.indexOf('@')<0){if(window.showToast)showToast('Укажи почту — по ней увидишь заказ в личном кабинете',false);return;}
-    payBtn.classList.add('busy');
+    if(g('ctzTrap')){if(window.showToast)showToast('Заявка отправлена!',true);return;}
+    var lastTs=0;try{lastTs=+localStorage.getItem('bf_last_order')||0}catch(e){}
+    if(lastTs&&Date.now()-lastTs<120000){if(window.showToast)showToast('Заявка уже отправлена — следующую можно через пару минут',false);return;}
+    payBtn.classList.add('busy');payBtn.dataset.busy='1';
     var row={name:(name+(sur?' '+sur:'')),phone:phone,email:email,contact:phone,pkg:r.kind,kind:(r.kind==='Telegram-бот'?'bot':(r.kind==='Под ключ'?'full':'site')),options:r.opts.join('; '),task:task,price:r.price,days:r.days,urgent:r.urgent,status:'Ожидает оплаты'};
-    var finish=function(){payBtn.classList.remove('busy');};
+    var finish=function(){payBtn.classList.remove('busy');payBtn.dataset.busy='';};
     function insertOrder(){
       if(!sb){finish();if(window.showToast)showToast('Система заявок недоступна — напиши мне в MAX после оплаты',false);showOk(null);openModal();return;}
       sb.auth.getSession().then(function(g){
@@ -2228,6 +2234,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
         finish();
         if(res&&res.error){if(window.showToast)showToast('Не удалось сохранить заказ — напиши мне в MAX после оплаты',false);showOk(null);openModal();return;}
         orderId=res.data&&res.data.id?res.data.id:null;
+        try{localStorage.setItem('bf_last_order',Date.now())}catch(e){}
         showOk(res.data);openModal();
       });
     }
@@ -2243,7 +2250,6 @@ document.getElementById('year').textContent=new Date().getFullYear();
     else done();
   });
 })();
-</script>
 </script>
 <script>
 /* — живая демка бота в секции услуг (панель «Telegram-боты») — */
