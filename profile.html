@@ -132,6 +132,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
       <span id="whoLine">Загружаем профиль…</span>
       <div class="who-actions">
         <a href="admin.html" class="out" id="admLink" style="display:none;text-decoration:none">Админка</a>
+        <a href="staff.html" class="out" id="staffLink" style="display:none;text-decoration:none">Тест-панель</a>
         <button type="button" class="out" id="out">Выйти</button>
       </div>
     </div>
@@ -226,12 +227,13 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     if (!s) { window.location.replace("auth.html"); return; }
     var u = s.user || {}, md = u.user_metadata || {}, mail = u.email || "";
     curUser = u;
-    sb.from("admins").select("*").eq("user_id", u.id)
+    sb.from("admins").select("role").eq("user_id", u.id)
       .then(function(res){
-        if (res && res.data && res.data.length) {
-          var al = document.getElementById("admLink");
-          if (al) al.style.display = "inline-block";
-        }
+        var role = res && res.data && res.data.length ? (res.data[0].role || "admin") : null;
+        var al = document.getElementById("admLink");
+        var sl = document.getElementById("staffLink");
+        if (role === "admin" && al) al.style.display = "inline-block";
+        if ((role === "tester" || role === "admin") && sl) sl.style.display = "inline-block";
       });
     whoLine.innerHTML = "";
     var frag = document.createDocumentFragment();
