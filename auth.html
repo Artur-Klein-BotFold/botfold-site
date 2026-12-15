@@ -116,6 +116,27 @@ body::before{
 .foot a{color:#7fc6ff; text-decoration:none}
 .foot a:hover{text-decoration:underline}
 @media (max-width:480px){ .card{padding:22px 18px 24px} .otp input{max-width:44px} }
+
+/* ── 10.0 UI-refresh: анимации и фокус ── */
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+.card{animation:cardIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.msg.on{animation:msgIn .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.card.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+.f input.err{border-color:rgba(255,141,141,.55)!important;box-shadow:0 0 0 3px rgba(255,141,141,.12)!important}
+.f input.ok{border-color:rgba(94,220,150,.5)!important;box-shadow:0 0 0 3px rgba(94,220,150,.1)!important}
+.pwm{height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.pwm i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff8d8d,#ffc94d 45%,#5edc96);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.pwm-lbl{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+@keyframes busySpin{to{transform:rotate(360deg)}}
+.btn.busy{position:relative;color:transparent!important;pointer-events:none}
+.btn.busy::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:busySpin .7s linear infinite}
+@keyframes popIn{from{transform:scale(1.25);opacity:.4}to{transform:scale(1);opacity:1}}
+.otp-cell.filled{animation:popIn .22s cubic-bezier(.34,1.45,.64,1)}
+.tabs button,.seg button{will-change:transform}
+@media (prefers-reduced-motion:reduce){.card,.msg.on,.card.shake{animation:none}.otp-cell.filled{animation:none}}
+
 </style>
 </head>
 <body>
@@ -159,6 +180,7 @@ body::before{
           </button>
         </div>
       </div>
+      <div class="pwm-wrap" id="pwm" style="display:none"><div class="pwm"><i></i></div><div class="pwm-lbl" id="pwmL">Минимум 6 символов</div></div>
       <div class="f" id="fPw2" style="display:none">
         <label for="pw2">Повтори пароль</label>
         <div class="fldwrap">
@@ -230,6 +252,7 @@ body::before{
   function setBusy(v){
     busy = v;
     go.disabled = v || !cfgReady;
+    go.classList.toggle("busy", v);
     if (v) go.textContent = "Секунду…";
     else go.textContent = (mode === "up") ? "Создать аккаунт" :
       (inMethod === "pw" ? "Войти" : (codeSent ? "Подтвердить код" : "Получить код"));
@@ -426,6 +449,44 @@ body::before{
   });
 
   paint();
+})();
+</script>
+<script>
+(function(){
+  var pw=document.getElementById('pw'),pw2=document.getElementById('pw2'),em=document.getElementById('em');
+  var pwm=document.getElementById('pwm'),pwmBar=pwm&&pwm.querySelector('.pwm-bar i'),pwmL=document.getElementById('pwmL');
+  var fPw2=document.getElementById('fPw2');
+  function setPwm(){ if(!pwm)return; var reg=fPw2&&fPw2.style.display!=='none'; pwm.style.display=reg?'block':'none'; }
+  if(window.MutationObserver&&fPw2){ new MutationObserver(setPwm).observe(fPw2,{attributes:true,attributeFilter:['style']}); }
+  function score(v){ var s=0; if(v.length>=6)s++; if(v.length>=10)s++; if(/[0-9]/.test(v)&&/[a-zA-Zа-яА-ЯёЁ]/.test(v))s++; if(/[^a-zA-Z0-9а-яА-ЯёЁ]/.test(v))s++; return Math.min(s,4); }
+  var LBL=['Слабый','Так себе','Нормально','Хороший','Надёжный'];
+  var W=['14%','40%','62%','82%','100%'];
+  if(pw)pw.addEventListener('input',function(){ var v=pw.value; var s=v?score(v):0; if(pwmBar)pwmBar.style.width=v?W[s]:'0'; if(pwmL)pwmL.textContent=v?LBL[s]:'Минимум 6 символов'; pw.classList.toggle('ok',v.length>=6); pw.classList.remove('err'); setPwm(); });
+  if(em)em.addEventListener('input',function(){ var v=em.value.trim(); em.classList.toggle('ok',/^\S+@\S+\.\S+$/.test(v)); });
+  if(pw2)pw2.addEventListener('input',function(){ if(!pw2.value)return; var m=pw2.value===pw.value; pw2.classList.toggle('ok',m); pw2.classList.toggle('err',!m); });
+  document.querySelectorAll('.otp-cell').forEach(function(c){ c.addEventListener('input',function(){ c.classList.toggle('filled',!!c.value); }); });
+  var msgEl=document.querySelector('.msg'), card=document.querySelector('.card');
+  if(window.MutationObserver&&msgEl&&card){ new MutationObserver(function(){ if(/\berr\b/.test(msgEl.className)){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); } }).observe(msgEl,{attributes:true,attributeFilter:['class']}); }
+})();
+</script>
+<script>
+(function(){
+  var cells=[].slice.call(document.querySelectorAll('.otp-cell'));
+  var form=document.getElementById('form'), go=document.getElementById('go');
+  if(!cells.length||!form||!go)return;
+  var lastAuto='';
+  function code(){ return cells.map(function(c){ return (c.value||'').trim(); }).join(''); }
+  function fCodeVisible(){ var f=document.getElementById('fCode'); return !!(f&&f.style.display!=='none'); }
+  cells.forEach(function(c){
+    c.addEventListener('input',function(){
+      if(!fCodeVisible())return;
+      var code=code();
+      if(code.length===6&&code!==lastAuto){
+        lastAuto=code;
+        setTimeout(function(){ if(!go.disabled) go.click(); },140);
+      }
+    });
+  });
 })();
 </script>
 </body>

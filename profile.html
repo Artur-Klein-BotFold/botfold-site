@@ -74,6 +74,53 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 .ok{color:#7ee2a8}
 .err{color:#ff8d8d}
 @media (max-width:560px){ .grid2{grid-template-columns:1fr} }
+
+/* ── 10.0 UI-refresh ── */
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+.card{animation:cardIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.p.ok,.p.err{animation:msgIn .35s cubic-bezier(.2,.8,.2,1) both}
+.fld input{transition:border-color .25s,box-shadow .25s}
+.fld input:focus{outline:none;box-shadow:0 0 0 3px rgba(42,171,238,.16)!important;border-color:rgba(42,171,238,.65)!important}
+.go{transition:filter .2s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.go:hover{filter:brightness(1.14);transform:translateY(-2px);box-shadow:0 12px 30px rgba(42,171,238,.28)}
+.go:active{transform:scale(.96)}
+.out{transition:border-color .25s,color .25s,transform .2s}
+.out:hover{border-color:rgba(255,120,120,.55)!important;color:#ffb3be!important}
+.out:active{transform:scale(.96)}
+.ava{display:grid;place-items:center;font-weight:800;color:#fff;font-size:1.5rem;letter-spacing:1px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.ava span{user-select:none}
+.fact{transition:border-color .25s,transform .25s}
+.fact:hover{border-color:rgba(124,92,255,.4);transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.card,.p.ok,.p.err{animation:none}}
+
+
+/* ── Мои проекты ── */
+.proj-list{display:grid;gap:10px;margin-top:12px}
+.proj-item{border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:12px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:6px;animation:cardIn .5s cubic-bezier(.34,1.3,.5,1) both}
+.pj-t{font-weight:700;color:#eef1f7;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pj-kind,.pj-st{font-size:.72em;font-weight:600;border-radius:99px;padding:.18em .7em}
+.pj-kind{background:rgba(42,171,238,.14);color:#7cc9ff;border:1px solid rgba(42,171,238,.35)}
+.pj-st{background:rgba(34,229,193,.12);color:#22e5c1;border:1px solid rgba(34,229,193,.3)}
+.pj-note{font-size:.9rem;color:#a3acc2}
+.pj-link{color:#4cc2ff;font-size:.9rem}
+
+/* ── Мои заказы ── */
+.ords-list{display:grid;gap:12px;margin-top:12px}
+.ord-item{border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px;background:rgba(255,255,255,.02);display:grid;gap:8px;animation:cardIn .5s cubic-bezier(.34,1.3,.5,1) both}.ord-empty{text-align:center;padding:22px 16px}.ord-eh{color:var(--muted);font-size:.9rem;margin:0 0 14px}.oeb{display:inline-block}.oj-max{font-size:12.5px;padding:8px 14px;align-self:flex-start;margin-top:2px}
+.oj-t{font-weight:700;color:#eef1f7;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oj-meta{font-size:.9rem;color:#a3acc2}
+.oj-meta.cancel{color:#ff5c7a}
+.ord-steps{display:grid;grid-auto-flow:column;gap:4px;margin-top:4px;overflow-x:auto;padding-bottom:2px}
+.os{display:grid;justify-items:center;gap:6px;font-size:.68rem;color:#6b7494;text-align:center;min-width:70px}
+.os i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+.os.done i{background:linear-gradient(120deg,#2aabee,#7c5cff);border-color:transparent}
+.os.done{color:#9aa3c0}
+.os.cur i{border-color:#22e5c1;box-shadow:0 0 0 4px rgba(34,229,193,.15);animation:osPulse 1.6s ease-in-out infinite}
+.os.cur{color:#22e5c1;font-weight:700}
+@keyframes osPulse{0%,100%{box-shadow:0 0 0 3px rgba(34,229,193,.12)}50%{box-shadow:0 0 0 7px rgba(34,229,193,.05)}}
+.pj-st.urg{background:rgba(224,107,255,.14);color:#e59cff;border-color:rgba(224,107,255,.35)}
+@media (prefers-reduced-motion:reduce){.os.cur i{animation:none}}
 </style>
 </head>
 <body>
@@ -90,7 +137,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
       <button type="button" class="out" id="out">Выйти</button>
     </div>
     <div class="hdr">
-      <div class="ava"><img src="/favicon.png" alt="Аватар BotFold"></div>
+      <div class="ava" id="avaBig"><span id="avaTxt">Б</span></div>
       <div>
         <h2 class="h" id="hello">Привет!</h2>
         <p class="p">Твой профиль BotFold. Данные хранятся в аккаунте Supabase.</p>
@@ -113,7 +160,17 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     <div class="btnline"><button type="button" class="go" id="savePass">Сменить пароль</button></div>
 
     <p class="p" id="msg" style="margin-top:14px"></p>
-    <div class="box"><b>Скоро здесь:</b> загрузка своей аватарки, история заявок и личные файлы — добавим, когда появятся таблицы заказов.</div>
+    <div class="card" id="ordsCard">
+      <h3 style="margin:0 0 6px">Мои заказы</h3>
+      <p class="p" style="margin-top:4px">Статусы твоих заказов — от оплаты до запуска. Артур отмечает каждый этап.</p>
+      <div id="ordsList" class="ords-list"></div>
+    </div>
+    <div class="card" id="projCard">
+      <h3 style="margin:0 0 6px">Мои проекты</h3>
+      <p class="p" style="margin-top:4px">Здесь будут появляться твои заказанные боты и сайты — Артур добавляет их по ходу работы.</p>
+      <div id="projList" class="proj-list"></div>
+    </div>
+    <div class="box"><b>Скоро здесь:</b> загрузка своей аватарки и личные файлы — добавлю в следующем обновлении.</div>
     <p class="p" style="margin-top:18px"><a href="index.html" style="color:#4cc2ff;text-decoration:none">← на главную BotFold</a></p>
   </div>
 </div>
@@ -205,6 +262,85 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
   });
   out.addEventListener("click", function(){
     sb.auth.signOut().then(function(){ window.location.replace("index.html"); });
+  });
+})();
+</script>
+<script>
+(function(){
+  var hello=document.getElementById('hello'),avaTxt=document.getElementById('avaTxt');
+  if(!hello||!avaTxt||!window.MutationObserver)return;
+  function upd(){
+    var t=(hello.textContent||'').trim(); var ini='Б';
+    if(t&&t!=='Привет!'){
+      var p=t.split(/\s+/).filter(function(w){return w&&w.toLowerCase().indexOf('привет')!==0;});
+      if(p.length){ ini=p.slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase(); }
+    }
+    if(avaTxt.textContent!==ini)avaTxt.textContent=ini;
+  }
+  new MutationObserver(upd).observe(hello,{childList:true,characterData:true,subtree:true});
+  upd();
+})();
+</script>
+<script>
+(function(){
+  var list=document.getElementById('projList'); if(!list)return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var sb=null; try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){}
+  if(!sb)return;
+  sb.auth.getSession().then(function(r){
+    var s=r&&r.data&&r.data.session;
+    if(!s){list.innerHTML='<p class="p">Войди, чтобы видеть свои проекты.</p>';return;}
+    sb.from('projects').select('*').order('created_at',{ascending:false}).limit(50)
+      .then(function(res){
+        var rows=(res&&res.data)||[];
+        if(!rows.length){list.innerHTML='<p class="p">Пока пусто — когда Артур закончит работу над твоим проектом, он появится здесь.</p>';return;}
+        rows.forEach(function(p){
+          var d=document.createElement('div'); d.className='proj-item';
+          var u=p.url||'';
+          var link=u?((u.indexOf('http')===0||u.indexOf('mailto:')===0)?u:(u.indexOf('t.me/')===0||u.indexOf('max.ru/')===0?'https://'+u:null)):null;
+          d.innerHTML='<div class="pj-t">'+esc(p.title)
+            +'<span class="pj-kind">'+(p.kind==='site'?'Сайт':'Бот')+'</span>'
+            +'<span class="pj-st">'+esc(p.status||'')+'</span></div>'
+            +(p.note?'<div class="pj-note">'+esc(p.note)+'</div>':'')
+            +(link?'<a class="pj-link" href="'+esc(link)+'" target="_blank" rel="noopener">Открыть проект ↗</a>':'');
+          list.appendChild(d);
+        });
+      });
+  });
+})();
+</script>
+<script>
+(function(){
+  var list=document.getElementById('ordsList'); if(!list)return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var sb=null; try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){}
+  if(!sb)return;
+  var STEPS=['Ожидает оплаты','Оплачен','В работе','На тесте','Домен зарегистрирован','Готов'];
+  sb.auth.getSession().then(function(r){
+    var s=r&&r.data&&r.data.session;
+    if(!s){list.innerHTML='<p class="p">Войди, чтобы видеть статусы заказов.</p>';return;}
+    sb.from('orders').select('*').order('created_at',{ascending:false}).limit(30).then(function(res){
+      var rows=(res&&res.data)||[];
+      if(!rows.length){list.innerHTML='<div class="ord-empty"><p class="p">Заказов пока нет.</p><p class="ord-eh">Собери проект в конструкторе — статус заказа появится здесь автоматически.</p><a class="btn oeb" href="index.html#order">Собрать проект</a></div>';return;}
+      rows.forEach(function(o){
+        var d=document.createElement('div'); d.className='ord-item';
+        var cur=STEPS.indexOf(o.status||'');
+        if(cur<0)cur=0;
+        var steps='<div class="ord-steps">'+STEPS.map(function(s,i){
+          return '<span class="os'+(i<cur?' done':(i===cur?' cur':''))+'"><i></i><em>'+s+'</em></span>';
+        }).join('')+'</div>';
+        d.innerHTML='<div class="oj-t">'+esc(o.pkg||'Заказ')
+          +'<span class="pj-kind">'+(o.kind==='site'?'Сайт':(o.kind==='bot'?'Бот':'Под ключ'))+'</span>'
+          +'<span class="pj-st">'+esc(o.status||'')+'</span>'
+          +(o.urgent?'<span class="pj-st urg">Срочно</span>':'')+'</div>'
+          +(o.price?'<div class="oj-meta">'+(o.price||0).toLocaleString('ru-RU')+' \u20bd · срок '+(o.days||'—')+' дн.</div>':'')
+          +(o.options?'<div class="oj-meta">Опции: '+esc(o.options)+'</div>':'')
+          +(o.task?'<div class="oj-meta">«'+esc(o.task)+'»</div>':'')
+          +steps
+          +(o.status==='Отменён'?'<div class="oj-meta cancel">Заказ отменён — напиши Артуру в MAX, разберётесь.</div>':'')+'<a class="btn ghost oj-max" href="https://max.ru/u/f9LHodD0cOICyKEWoGIQHi2qsvBrmbKU" target="_blank" rel="noopener">Написать по заказу в MAX</a>';
+        list.appendChild(d);
+      });
+    });
   });
 })();
 </script>

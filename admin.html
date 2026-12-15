@@ -91,6 +91,61 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .revc .body{font-size:14px; line-height:1.6; color:#dde3ef}
 .revc .acts{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
 @media (max-width:640px){ .grid2,.grid3{grid-template-columns:1fr} .card{padding:18px 14px} }
+
+/* ── 10.0 UI-refresh: анимации и кнопки ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.anim{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.p.ok,.p.err{animation:msgIn .35s cubic-bezier(.2,.8,.2,1) both}
+.tabs button{transition:color .25s,background .25s,box-shadow .25s,transform .15s}
+.tabs button:active{transform:scale(.96)}
+.btn{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(42,171,238,.22)}
+.btn:active{transform:scale(.97)}
+.btn.ghost:hover{border-color:rgba(255,120,120,.55);color:#ffb3be}
+input:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(42,171,238,.16)!important;border-color:rgba(42,171,238,.65)!important}
+tr{transition:background .2s}
+tbody tr:hover{background:rgba(255,255,255,.04)}
+.revc{animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both;transition:transform .3s,box-shadow .3s}
+.revc:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.stat{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
+.stat:hover{transform:translateY(-4px)}
+@keyframes statPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.stat .n{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.anim,.p.ok,.p.err,.revc{animation:none}}
+
+
+/* ── проекты и заказы ── */
+.ad-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px;margin:12px 0}
+.ad-row{display:grid;gap:6px;margin-bottom:10px}
+.ad-row label{font-size:.85rem;color:#a3acc2}
+.ad-row input,.ad-row select,.ad-row textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:9px;color:#eef1f7;padding:9px 11px;font:inherit}
+.ad-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ad-list{display:grid;gap:10px;margin-top:10px}.ord-filters{margin-top:12px}.ord-stats{font-size:13px;color:#b8bdd0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:10px 14px;margin:10px 0}.ord-stats b{color:#fff;font-variant-numeric:tabular-nums}.ord-tabs{display:flex;flex-wrap:wrap;gap:7px}.ft{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:#c9cede;font:inherit;font-size:12.5px;padding:7px 13px;border-radius:99px;cursor:pointer;transition:.2s}.ft:hover{border-color:rgba(42,171,238,.5);color:#fff}.ft.on{background:linear-gradient(135deg,#2aabee,#7c5cff);border-color:transparent;color:#fff;font-weight:700}.ft-search{width:100%;margin-top:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:10px 14px;color:#fff;font:inherit;font-size:13.5px;outline:none;transition:border-color .2s,box-shadow .2s}.ft-search:focus{border-color:rgba(42,171,238,.6);box-shadow:0 0 0 3px rgba(42,171,238,.12)}
+.ad-item{border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.02);animation:fadeUp .45s cubic-bezier(.22,.9,.3,1) both}
+.ad-item .ttl{font-weight:700;color:#eef1f7}
+.ad-item .meta{font-size:.86rem;color:#a3acc2;word-break:break-word}
+.ad-item .meta a{color:#4cc2ff}
+.badge{display:inline-block;font-size:.75em;border-radius:99px;padding:.2em .7em;background:rgba(42,171,238,.14);color:#7cc9ff;border:1px solid rgba(42,171,238,.35);margin-left:4px}
+.badge.st{background:rgba(34,229,193,.12);color:#22e5c1;border-color:rgba(34,229,193,.3)}
+.ad-item .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ad-item select{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#eef1f7;padding:5px 8px;font:inherit}
+.ad-item .btn{padding:7px 14px;font-size:.85rem}
+.stats{grid-template-columns:repeat(3,1fr)}
+@media (max-width:640px){.ad-2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ── статусы заказов ── */
+.badge.b-wait{background:rgba(255,209,102,.12);color:#ffd166;border-color:rgba(255,209,102,.35)}
+.badge.b-conf{background:rgba(255,138,76,.14);color:#ff9a5c;border-color:rgba(255,138,76,.4)}
+.badge.b-paid{background:rgba(34,229,193,.12);color:#22e5c1;border-color:rgba(34,229,193,.35)}
+.badge.b-work{background:rgba(42,171,238,.14);color:#7cc9ff;border-color:rgba(42,171,238,.35)}
+.badge.b-test{background:rgba(124,92,255,.16);color:#b9a6ff;border-color:rgba(124,92,255,.4)}
+.badge.b-dom{background:rgba(124,201,255,.12);color:#a7d8ff;border-color:rgba(124,201,255,.35)}
+.badge.b-done{background:rgba(34,229,193,.2);color:#7ef7d8;border-color:rgba(34,229,193,.5)}
+.badge.b-cancel{background:rgba(255,92,122,.12);color:#ff5c7a;border-color:rgba(255,92,122,.35)}
+.badge.b-urg{background:rgba(224,107,255,.14);color:#e59cff;border-color:rgba(224,107,255,.35)}
+.ord-price{color:#eef1f7;font-weight:700}
+.ad-item .acts .btn{padding:7px 14px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -115,7 +170,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     <div class="tabs">
       <button type="button" id="tabO" class="on">Обзор</button>
       <button type="button" id="tabU">Пользователи</button>
-      <button type="button" id="tabR">Отзывы</button>
+      <button type="button" id="tabR">Отзывы</button><button type="button" id="tabP">Проекты</button><button type="button" id="tabD">Заказы</button>
     </div>
     <section id="scrO">
       <div class="card">
@@ -125,7 +180,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
           <div class="stat"><div class="n" id="nUsers">—</div><div class="t">аккаунтов всего</div></div>
           <div class="stat"><div class="n" id="nToday">—</div><div class="t">регистраций за 24 ч</div></div>
           <div class="stat"><div class="n" id="nReviews">—</div><div class="t">отзывов всего</div></div>
-          <div class="stat"><div class="n" id="nPub">—</div><div class="t">опубликовано</div></div>
+          <div class="stat"><div class="n" id="nPub">—</div><div class="t">опубликовано</div><div class="stat">Заказов<div class="n" id="nOrders">—</div><div class="t">опубликовано</div><div class="stat">Проектов<div class="n" id="nProj">—</div><div class="t">опубликовано</div></div>
         </div>
         <p class="p" id="lastSignup" style="margin-top:14px"></p>
       </div>
@@ -162,6 +217,27 @@ tr:hover td{background:rgba(255,255,255,.03)}
         <div class="revcards" id="revList"></div>
       </div>
     </section>
+  <section id="scrP" class="hidden">
+    <h2>Проекты клиентов</h2>
+    <div class="ad-card">
+      <div class="ad-row"><label>Почта клиента (как в его аккаунте)</label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
+      <div class="ad-2">
+        <div class="ad-row"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Например: бот для записи клиентов"></div>
+        <div class="ad-row"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
+      </div>
+      <div class="ad-row"><label>Ссылка на проект</label><input id="pUrl" type="url" placeholder="https://… или t.me/…"></div>
+      <div class="ad-row"><label>Комментарий клиенту</label><input id="pNote" maxlength="160" placeholder="Что готово, что на доработке…"></div>
+      <div class="ad-row"><label>Статус</label><select id="pStatus"><option>В работе</option><option>Готов</option><option>Доработка</option></select></div>
+      <button type="button" class="btn" id="pAdd">Добавить проект</button>
+      <p id="pMsg"></p>
+    </div>
+    <div class="ad-card"><h3>Все проекты</h3><div id="projList" class="ad-list"></div></div>
+  </section>
+  <section id="scrD" class="hidden">
+    <h2>Заказы с сайта</h2>
+    <p class="p">Оплаты приходят напрямую на твою карту. Доп. статус «Домен зарегистрирован» — для сайтов с доменами. Удаляй мусорные заявки кнопкой «Удалить».</p>
+    <div class="ord-filters"><div class="ord-stats" id="ordStats">Загрузка…</div><div class="ord-tabs" id="ordTabs"><button type="button" class="ft on" data-f="all">Все</button><button type="button" class="ft" data-f="Ожидает оплаты">Ожидают оплаты</button><button type="button" class="ft" data-f="Ожидает подтверждения">На подтверждении</button><button type="button" class="ft" data-f="Оплачен">Оплачен</button><button type="button" class="ft" data-f="В работе">В работе</button><button type="button" class="ft" data-f="На тесте">На тесте</button><button type="button" class="ft" data-f="Домен зарегистрирован">Домен</button><button type="button" class="ft" data-f="Готов">Готов</button><button type="button" class="ft" data-f="Отменён">Отменён</button></div><input type="search" id="ordSearch" class="ft-search" placeholder="Поиск: имя, телефон, почта, опции…"></div><div id="ordersList" class="ad-list"></div>
+  </section>
   </div>
   <p class="p" id="msg" style="margin-top:14px"></p>
   <div class="btnline" style="margin-top:18px">
@@ -208,6 +284,8 @@ tr:hover td{background:rgba(255,255,255,.03)}
     scrO.className = t==="o" ? "" : "hidden";
     scrU.className = t==="u" ? "" : "hidden";
     scrR.className = t==="r" ? "" : "hidden";
+    var sec = (t==="o") ? scrO : (t==="u") ? scrU : scrR;
+    sec.classList.remove("anim"); void sec.offsetWidth; sec.classList.add("anim");
   }
 
   var users = [];
@@ -361,6 +439,156 @@ tr:hover td{background:rgba(255,255,255,.03)}
         loadStats(); loadUsers(); loadReviews();
       });
   });
+})();
+</script>
+<script>
+(function(){
+  function animNum(el){
+    if(el.dataset.animating)return;
+    var txt=el.textContent; var m=txt.replace(/\s/g,'').match(/^\d+(?:\.\d+)?/);
+    if(!m)return; var target=parseFloat(m[0]);
+    if(!target)return;
+    var sep=/^[а-яa-z]/i.test(txt.slice(txt.indexOf(m[0])+m[0].length).trim())?' ':''; 
+    var suf=txt.slice(txt.indexOf(m[0])+m[0].length).trim();
+    var start=null,d=850;
+    el.dataset.animating='1';
+    function step(ts){ if(!start)start=ts; var p=Math.min(1,(ts-start)/d); var e=1-Math.pow(1-p,3);
+      var val=Math.round(target*e); el.textContent=val.toLocaleString('ru-RU')+(suf?sep+suf:'');
+      if(p<1)requestAnimationFrame(step); else el.dataset.animating=''; }
+    requestAnimationFrame(step);
+  }
+  if(!window.MutationObserver)return;
+  document.querySelectorAll('#scrO .stat .n').forEach(function(el){
+    new MutationObserver(function(){ animNum(el); }).observe(el,{childList:true,characterData:true,subtree:true});
+  });
+})();
+</script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var tabP=$('tabP'),tabD=$('tabD'),scrP=$('scrP'),scrD=$('scrD');
+  if(!tabP||!scrP||!tabD||!scrD)return;
+  var sb=null; try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){}
+  if(!sb)return;
+  var TABS=['tabO','tabU','tabR','tabP','tabD'], SCRS=['scrO','scrU','scrR','scrP','scrD'];
+  function sel(t){
+    TABS.forEach(function(k){var el=$(k); if(el)el.className=(k===t)?'on':'';});
+    SCRS.forEach(function(k){var el=$(k); if(el)el.className=(k===t)?'':'hidden';});
+    var sec=$('scr'+t.slice(3));
+    if(sec){sec.classList.remove('anim');void sec.offsetWidth;sec.classList.add('anim');}
+    if(t==='tabP')loadProjects(); else if(t==='tabD')loadOrders();
+  }
+  [tabP,tabD].forEach(function(b){b.addEventListener('click',function(){sel(b.id);});});
+  ['tabO','tabU','tabR'].forEach(function(k){var el=$(k); if(el)el.addEventListener('click',function(){sel(k);});});
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fmtDate(s){if(!s)return '—';var d=new Date(s);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
+  var pMsg=$('pMsg');
+  function setMsg(t,ok){ if(pMsg){pMsg.textContent=t;pMsg.className='p '+(ok?'ok':'err');} }
+  var projects=[], orders=[];
+
+  function loadProjects(){
+    sb.from('projects').select('*').order('created_at',{ascending:false}).limit(200)
+      .then(function(r){ projects=(r&&r.data)||[]; renderProj(); });
+  }
+  function renderProj(){
+    var box=$('projList'); if(!box)return; box.innerHTML='';
+    if(!projects.length){box.innerHTML='<p class="p">Пока нет проектов. Добавь первый по форме выше.</p>';return;}
+    projects.forEach(function(p){
+      var d=document.createElement('div'); d.className='ad-item';
+      var st=['В работе','Готов','Доработка'].map(function(s){return '<option'+(p.status===s?' selected':'')+'>'+s+'</option>';}).join('');
+      d.innerHTML='<div class="ttl">'+esc(p.title)+'<span class="badge">'+(p.kind==='site'?'Сайт':'Бот')+'</span></div>'
+        +'<div class="meta">'+esc(p.owner_email)+' · '+fmtDate(p.created_at)+'</div>'
+        +(p.url?'<div class="meta"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Открыть проект ↗</a></div>':'')
+        +(p.note?'<div class="meta">'+esc(p.note)+'</div>':'')
+        +'<div class="acts"><select data-id="'+p.id+'">'+st+'</select><button type="button" class="btn ghost" data-del="'+p.id+'">Удалить</button></div>';
+      box.appendChild(d);
+    });
+  }
+  var pl=$('projList');
+  if(pl){
+    pl.addEventListener('change',function(e){
+      var s=e.target; if(s.tagName!=='SELECT')return;
+      sb.from('projects').update({status:s.value}).eq('id',s.getAttribute('data-id'))
+        .then(function(r){ if(!(r&&r.error)) loadProjects(); });
+    });
+    pl.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-del]'); if(!b)return;
+      sb.from('projects').delete().eq('id',b.getAttribute('data-del')).then(function(r){ if(!(r&&r.error)) loadProjects(); });
+    });
+  }
+  var pEmail=$('pEmail'),pTitle=$('pTitle'),pKind=$('pKind'),pUrl=$('pUrl'),pNote=$('pNote'),pStatus=$('pStatus'),pAdd=$('pAdd');
+  if(pAdd)pAdd.addEventListener('click',function(){
+    var email=(pEmail.value||'').trim(), title=(pTitle.value||'').trim();
+    if(!email||!title){setMsg('Укажи почту клиента и название',false);return;}
+    pAdd.disabled=true;
+    sb.from('projects').insert({owner_email:email,title:title,kind:pKind.value,url:(pUrl.value||'').trim(),note:(pNote.value||'').trim(),status:pStatus.value})
+      .then(function(r){ pAdd.disabled=false;
+        if(r&&r.error){setMsg('Не сохранилось: '+r.error.message,false);return;}
+        setMsg('Проект добавлен — клиент увидит его в профиле',true);
+        pEmail.value=pTitle.value=pUrl.value=pNote.value=''; loadProjects();
+      });
+  });
+
+  function loadOrders(){
+    sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200)
+      .then(function(r){ orders=(r&&r.data)||[]; renderOrders(); });
+  }
+  var ordFilter='all',ordQuery='';var STATUSES=['Ожидает оплаты','Ожидает подтверждения','Оплачен','В работе','На тесте','Домен зарегистрирован','Готов','Отменён'];
+  function stCls(s){return {'Ожидает оплаты':'b-wait','Ожидает подтверждения':'b-conf','Оплачен':'b-paid','В работе':'b-work','На тесте':'b-test','Домен зарегистрирован':'b-dom','Готов':'b-done','Отменён':'b-cancel'}[s]||'b-wait';}
+  function kindLbl(k){return k==='site'?'Сайт':(k==='bot'?'Бот':(k==='full'?'Под ключ':(k||'Заказ')));}
+  function fmtRub(n){return (n||0).toLocaleString('ru-RU')+' \u20bd';}
+  function renderOrders(){
+    var box=$('ordersList'); if(!box)return; box.innerHTML='';
+    if(!orders.length){box.innerHTML='<p class="p">Заказов пока нет. Как только кто-то оформит заказ в конструкторе — он появится здесь.</p>';return;}
+    var list=orders;
+    if(ordFilter!=='all'||ordQuery){list=orders.filter(function(o){if(ordFilter!=='all'&&o.status!==ordFilter)return false;if(ordQuery){var hay=((o.name||'')+' '+(o.phone||'')+' '+(o.email||'')+' '+(o.task||'')+' '+(o.options||'')).toLowerCase();if(hay.indexOf(ordQuery)<0)return false;}return true;});}
+    updateOrdStats();
+    if(!list.length){box.innerHTML='<p class="p">Ничего не найдено — попробуй другой статус или очисти поиск.</p>';return;}
+    list.forEach(function(o){
+      var d=document.createElement('div'); d.className='ad-item';
+      var st=STATUSES.map(function(s){return '<option'+(o.status===s?' selected':'')+'>'+s+'</option>';}).join('');
+      var conf=(o.status==='Ожидает подтверждения')?'<button type="button" class="btn" data-paid="'+o.id+'">Подтвердить оплату</button>':'';
+      d.innerHTML='<div class="ttl">'+esc(kindLbl(o.kind)||o.pkg||'Заказ')+'<span class="badge '+stCls(o.status)+'">'+esc(o.status||'')+'</span>'+(o.urgent?'<span class="badge b-urg">Срочно</span>':'')+'</div>'
+        +(o.price?'<div class="meta ord-price">'+fmtRub(o.price)+' · срок '+esc(String(o.days||''))+' дн.</div>':'')
+        +'<div class="meta">'+esc(o.name||'')+(o.phone?' · '+esc(o.phone):'')+(o.email?' · '+esc(o.email):'')+' · '+fmtDate(o.created_at)+'</div>'
+        +(o.options?'<div class="meta">Опции: '+esc(o.options)+'</div>':'')
+        +(o.task?'<div class="meta">«'+esc(o.task)+'»</div>':'')
+        +'<div class="acts"><select data-id="'+o.id+'">'+st+'</select>'+conf+'<button type="button" class="btn ghost" data-del="'+o.id+'">Удалить</button></div>';
+      box.appendChild(d);
+    });
+  }
+  var ol=$('ordersList');
+  if(ol){
+    ol.addEventListener('change',function(e){
+      var s=e.target; if(s.tagName!=='SELECT')return;
+      sb.from('orders').update({status:s.value}).eq('id',s.getAttribute('data-id')).then(function(){ loadOrders(); });
+    });
+    ol.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-paid]');
+      if(b){sb.from('orders').update({status:'Оплачен'}).eq('id',b.getAttribute('data-paid')).then(function(){loadOrders();});return;}
+      var dl=e.target.closest('button[data-del]');
+      if(dl){sb.from('orders').delete().eq('id',dl.getAttribute('data-del')).then(function(){loadOrders();});}
+    });
+  }
+
+  function updateOrdStats(){
+    var el=$('ordStats');if(!el)return;
+    var paid=['Оплачен','В работе','На тесте','Домен зарегистрирован','Готов'],sum=0,n=0;
+    orders.forEach(function(o){if(paid.indexOf(o.status)>=0){sum+=+o.price||0;n++;}});
+    el.innerHTML='Всего заказов: <b>'+orders.length+'</b> · Оплачено: <b>'+n+'</b> · Выручка: <b>'+fmtRub(sum)+'</b>';
+  }
+  var ordTabs=$('ordTabs');
+  if(ordTabs)ordTabs.addEventListener('click',function(e){
+    var b=e.target.closest('.ft');if(!b)return;
+    ordTabs.querySelectorAll('.ft').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');ordFilter=b.getAttribute('data-f');renderOrders();
+  });
+  var ordSearch=$('ordSearch');
+  if(ordSearch)ordSearch.addEventListener('input',function(){ordQuery=(ordSearch.value||'').trim().toLowerCase();renderOrders();});
+  function headCount(table){return sb.from(table).select('*',{count:'exact',head:true}).then(function(r){return r&&r.count!=null?r.count:null;});}
+  headCount('orders').then(function(v){var el=$('nOrders');if(el&&v!=null)el.textContent=v;});
+  headCount('projects').then(function(v){var el=$('nProj');if(el&&v!=null)el.textContent=v;});
 })();
 </script>
 </body>
