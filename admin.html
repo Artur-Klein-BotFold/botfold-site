@@ -105,23 +105,23 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .msg.ok,.msg.err{animation:msgIn .35s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.anim,.msg.ok,.msg.err{animation:none}}
 
-/* проекты и заказы */
-.ad-card{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:14px; margin:12px 0}
-.ad-row{display:grid; gap:6px; margin-bottom:10px}
-.ad-row label{font-size:.85rem; color:#a3acc2}
-.ad-row input,.ad-row select,.ad-row textarea{width:100%; box-sizing:border-box; background:rgba(255,255,255,.05);
+/* проекты и заказы (классы bf-, чтобы блокировщики рекламы не принимали их за баннеры) */
+.bf-card{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:14px; margin:12px 0}
+.bf-row{display:grid; gap:6px; margin-bottom:10px}
+.bf-row label{font-size:.85rem; color:#a3acc2}
+.bf-row input,.bf-row select,.bf-row textarea{width:100%; box-sizing:border-box; background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.12); border-radius:9px; color:#eef1f7; padding:9px 11px; font:inherit; outline:none}
-.ad-row input:focus,.ad-row select:focus,.ad-row textarea:focus{border-color:rgba(42,171,238,.6); box-shadow:0 0 0 3px rgba(42,171,238,.12)}
-.ad-2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
-.ad-list{display:grid; gap:10px; margin-top:10px}
-.ad-item{border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:6px;
+.bf-row input:focus,.bf-row select:focus,.bf-row textarea:focus{border-color:rgba(42,171,238,.6); box-shadow:0 0 0 3px rgba(42,171,238,.12)}
+.bf-2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.bf-list{display:grid; gap:10px; margin-top:10px}
+.bf-item{border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:6px;
   background:#17122b; color:#eef1f7}
-.ad-item .ttl{font-weight:700; color:#eef1f7}
-.ad-item .meta{font-size:.86rem; color:#a3acc2; word-break:break-word}
-.ad-item .meta a{color:#4cc2ff}
-.ad-item .acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
-.ad-item select{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:8px; color:#eef1f7; padding:5px 8px; font:inherit}
-.ad-item .btn{padding:7px 14px; font-size:.85rem}
+.bf-item .ttl{font-weight:700; color:#eef1f7}
+.bf-item .meta{font-size:.86rem; color:#a3acc2; word-break:break-word}
+.bf-item .meta a{color:#4cc2ff}
+.bf-item .acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.bf-item select{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:8px; color:#eef1f7; padding:5px 8px; font:inherit}
+.bf-item .btn{padding:7px 14px; font-size:.85rem}
 .badge.st{background:rgba(34,229,193,.12); color:#22e5c1; border-color:rgba(34,229,193,.3)}
 .ord-filters{margin-top:12px}
 .ord-stats{font-size:13px; color:#b8bdd0; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.09); border-radius:11px; padding:10px 14px; margin:10px 0}
@@ -142,7 +142,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .badge.b-done{background:rgba(34,229,193,.2); color:#7ef7d8; border-color:rgba(34,229,193,.5)}
 .badge.b-cancel{background:rgba(255,92,122,.12); color:#ff5c7a; border-color:rgba(255,92,122,.35)}
 .badge.b-urg{background:rgba(224,107,255,.14); color:#e59cff; border-color:rgba(224,107,255,.35)}
-@media (max-width:640px){.ad-2{grid-template-columns:1fr}}
+@media (max-width:640px){.bf-2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -227,20 +227,20 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     <section id="scrP" class="hidden">
       <div class="card">
         <h2 class="h">Проекты клиентов</h2>
-        <div class="ad-row"><label>Почта клиента (как в его аккаунте)</label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
-        <div class="ad-2" style="margin-bottom:10px">
-          <div class="ad-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Например: бот для записи клиентов"></div>
-          <div class="ad-row" style="margin:0"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
+        <div class="bf-row"><label>Почта клиента (как в его аккаунте)</label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
+        <div class="bf-2" style="margin-bottom:10px">
+          <div class="bf-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Например: бот для записи клиентов"></div>
+          <div class="bf-row" style="margin:0"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
         </div>
-        <div class="ad-row"><label>Ссылка на проект</label><input id="pUrl" type="url" placeholder="https://… или t.me/…"></div>
-        <div class="ad-row"><label>Комментарий клиенту</label><input id="pNote" maxlength="160" placeholder="Что готово, что на доработке…"></div>
-        <div class="ad-row"><label>Статус</label><select id="pStatus"><option>В работе</option><option>Готов</option><option>Доработка</option></select></div>
+        <div class="bf-row"><label>Ссылка на проект</label><input id="pUrl" type="url" placeholder="https://… или t.me/…"></div>
+        <div class="bf-row"><label>Комментарий клиенту</label><input id="pNote" maxlength="160" placeholder="Что готово, что на доработке…"></div>
+        <div class="bf-row"><label>Статус</label><select id="pStatus"><option>В работе</option><option>Готов</option><option>Доработка</option></select></div>
         <div class="btnline"><button type="button" class="btn" id="pAdd">Добавить проект</button></div>
         <p class="msg" id="pMsg"></p>
       </div>
       <div class="card">
         <h2 class="h">Все проекты</h2>
-        <div id="projList" class="ad-list"><p class="p">Загрузка…</p></div>
+        <div id="projList" class="bf-list"><p class="p">Загрузка…</p></div>
       </div>
     </section>
 
@@ -263,7 +263,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
           </div>
           <input type="search" id="ordSearch" class="ft-search" placeholder="Поиск: имя, телефон, почта, опции…">
         </div>
-        <div id="ordersList" class="ad-list"><p class="p">Загрузка…</p></div>
+        <div id="ordersList" class="bf-list"><p class="p">Загрузка…</p></div>
       </div>
     </section>
 
@@ -271,7 +271,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
       <div class="card">
         <h2 class="h">Баг-репорты</h2>
         <p class="p">Репорты от тестировщиков. Меняешь статус — он сразу виден у них в панели.</p>
-        <div id="bugsList" class="ad-list"><p class="p">Загрузка…</p></div>
+        <div id="bugsList" class="bf-list"><p class="p">Загрузка…</p></div>
       </div>
     </section>
   </div>
@@ -536,7 +536,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
       return;
     }
     projects.forEach(function(p){
-      var d = document.createElement("div"); d.className = "ad-item";
+      var d = document.createElement("div"); d.className = "bf-item";
       var st = ["В работе","Готов","Доработка"].map(function(s){
         return "<option" + (p.status === s ? " selected" : "") + ">" + s + "</option>";
       }).join("");
@@ -619,7 +619,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
       return;
     }
     list.forEach(function(o){
-      var d = document.createElement("div"); d.className = "ad-item";
+      var d = document.createElement("div"); d.className = "bf-item";
       var st = STATUSES.map(function(s){
         return "<option" + (o.status === s ? " selected" : "") + ">" + s + "</option>";
       }).join("");
@@ -741,7 +741,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
       return;
     }
     bugs.forEach(function(b){
-      var d = document.createElement("div"); d.className = "ad-item";
+      var d = document.createElement("div"); d.className = "bf-item";
       var opts = BUG_STATUSES.map(function(s){ return "<option" + (b.status === s ? " selected" : "") + ">" + s + "</option>"; }).join("");
       d.innerHTML = "<div class='ttl'>" + esc(b.title || "Без названия") + " " + sevBadge(b.severity) + "</div>"
         + (b.page ? "<div class='meta'>Страница: " + esc(b.page) + "</div>" : "")
