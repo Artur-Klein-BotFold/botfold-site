@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BotFold 10.1: авто-проверка кода входа, понятные ошибки регистрации, фикс пустого экрана -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -135,7 +136,7 @@ body::before{
 @keyframes popIn{from{transform:scale(1.25);opacity:.4}to{transform:scale(1);opacity:1}}
 .otp-cell.filled{animation:popIn .22s cubic-bezier(.34,1.45,.64,1)}
 .tabs button,.seg button{will-change:transform}
-@media (prefers-reduced-motion:reduce){.card,.msg.on,.card.shake{animation:none}.otp-cell.filled{animation:none}}
+@media (prefers-reduced-motion:reduce){.card,.msg.on{animation:none;opacity:1;transform:none}.card.shake{animation:none}.otp-cell.filled{animation:none}}
 
 </style>
 </head>
@@ -243,6 +244,7 @@ body::before{
   var inMethod = "pw";  // pw | code
   var codeSent = false;
   var busy = false;
+  var lastAuto = "";
 
   function setMsg(text, kind){
     msg.textContent = text;
@@ -260,6 +262,7 @@ body::before{
 
   function paint(){
     clearMsg();
+    lastAuto = "";
     var reg = (mode === "up");
     tIn.className = reg ? "" : "on";
     tUp.className = reg ? "on" : "";
@@ -298,8 +301,19 @@ body::before{
 
   cells.forEach(function(cell, i){
     cell.addEventListener("input", function(){
+      // Браузер или клавиатура вставила весь код в одно поле — раскладываем по клеткам
+      if (cell.value.length > 1){
+        var ds = cell.value.replace(/\D/g, "").slice(0, 6);
+        if (ds){
+          cells.forEach(function(c, k){ c.value = ds.charAt(k) || ""; });
+          cells[Math.min(ds.length, cells.length - 1)].focus();
+          maybeAutoVerify();
+          return;
+        }
+      }
       cell.value = cell.value.replace(/\D/g, "").slice(0,1);
       if (cell.value && i < cells.length - 1) cells[i+1].focus();
+      maybeAutoVerify();
     });
     cell.addEventListener("keydown", function(e){
       if (e.key === "Backspace" && !cell.value && i > 0){ cells[i-1].focus(); cells[i-1].value = ""; }
@@ -310,12 +324,23 @@ body::before{
       e.preventDefault();
       var txt = (e.clipboardData || window.clipboardData).getData("text") || "";
       var digits = txt.replace(/\D/g, "").slice(0, 6);
-      digits.split("").forEach(function(d, k){ if (cells[k]) cells[k].value = d; });
-      cells[Math.min(digits.length, cells.length - 1)].focus();
+      if (digits){
+        digits.split("").forEach(function(d, k){ if (cells[k]) cells[k].value = d; });
+        cells[Math.min(digits.length, cells.length - 1)].focus();
+      }
+      maybeAutoVerify();
     });
   });
   function otpCode(){
     return cells.map(function(c){ return c.value || ""; }).join("");
+  }
+  // Автопроверка: как только все 6 цифр введены — форма отправляется сама
+  function maybeAutoVerify(){
+    if (fCode.style.display === "none" || busy || !cfgReady) return;
+    var code = otpCode();
+    if (code.length !== 6 || code === lastAuto) return;
+    lastAuto = code;
+    setTimeout(function(){ verifyOtpNow(code); }, 150);
   }
 
   function switchToIn(prefill){
@@ -335,6 +360,8 @@ body::before{
       return "Почта ещё не подтверждена: открой письмо от BotFold и перейди по ссылке из него.";
     if (m.indexOf("user not found") !== -1)
       return "Такого аккаунта ещё нет — создай его на вкладке «Регистрация».";
+    if (m.indexOf("already registered") !== -1 || m.indexOf("already exists") !== -1 || m.indexOf("already been registered") !== -1)
+      return "Эта почта уже привязана к аккаунту BotFold. Войди по паролю или запроси код на почту.";
     if (m.indexOf("rate limit") !== -1)
       return "Слишком много попыток подряд. Подожди минуту и попробуй снова.";
     return (e && e.message) ? ("Не получилось: " + e.message) : "Не получилось. Проверь интернет и попробуй ещё раз.";
@@ -366,7 +393,16 @@ body::before{
         }
       }).then(function(res){
         setBusy(false);
-        if (res.error) { setMsg(humanError(res.error), "err"); return; }
+        if (res.error) {
+          var emsg = ((res.error && res.error.message) || "").toLowerCase();
+          if (emsg.indexOf("already registered") !== -1 || emsg.indexOf("already exists") !== -1) {
+            setMsg("Эта почта уже привязана к аккаунту BotFold. Войди паролем или кодом — переношу тебя на «Вход»…", "err");
+            setTimeout(function(){ switchToIn(email); }, 1800);
+            return;
+          }
+          setMsg(humanError(res.error), "err");
+          return;
+        }
         if (res.data && res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) {
           setMsg("Аккаунт с такой почтой уже есть. Войди паролем или кодом — переношу тебя на «Вход»…", "err");
           setTimeout(function(){ switchToIn(email); }, 1600);
@@ -399,6 +435,7 @@ body::before{
           setBusy(false);
           if (res.error) { setMsg(humanError(res.error), "err"); return; }
           codeSent = true;
+          cells.forEach(function(c){ c.value = ""; });
           paint();
           cells[0].focus();
           setMsg("Код отправлен на " + email + ". Проверь почту (и «Спам») — придёт от BotFold.", "ok");
@@ -408,14 +445,25 @@ body::before{
 
     var code = otpCode();
     if (code.length !== 6) { setMsg("Введи все 6 цифр кода.", "err"); cells[0].focus(); return; }
+    verifyOtpNow(code);
+  });
+
+  function verifyOtpNow(code){
+    if (busy || !cfgReady) return;
     setBusy(true);
-    sb.auth.verifyOtp({ email: email, token: code, type: "email" })
+    sb.auth.verifyOtp({ email: em.value.trim().toLowerCase(), token: code, type: "email" })
       .then(function(res){
         setBusy(false);
-        if (res.error) { setMsg("Код не подошёл: проверь цифры и срок действия (10 минут).", "err"); return; }
+        if (res.error) {
+          setMsg("Код не подошёл: проверь цифры и срок действия (10 минут).", "err");
+          cells.forEach(function(c){ c.value = ""; });
+          lastAuto = "";
+          cells[0].focus();
+          return;
+        }
         window.location.replace("index.html");
       }).catch(function(){ setBusy(false); setMsg("Нет связи с сервером аккаунтов. Проверь интернет и попробуй снова.", "err"); });
-  });
+  }
 
   resend.addEventListener("click", function(){
     if (busy || !cfgReady) return;
@@ -425,6 +473,8 @@ body::before{
       .then(function(res){
         setBusy(false);
         if (res.error) { setMsg(humanError(res.error), "err"); return; }
+        cells.forEach(function(c){ c.value = ""; });
+        cells[0].focus();
         setMsg("Новый код отправлен на " + email + ".", "ok");
       }).catch(function(){ setBusy(false); setMsg("Нет связи с сервером аккаунтов. Проверь интернет и попробуй снова.", "err"); });
   });
@@ -467,26 +517,6 @@ body::before{
   document.querySelectorAll('.otp-cell').forEach(function(c){ c.addEventListener('input',function(){ c.classList.toggle('filled',!!c.value); }); });
   var msgEl=document.querySelector('.msg'), card=document.querySelector('.card');
   if(window.MutationObserver&&msgEl&&card){ new MutationObserver(function(){ if(/\berr\b/.test(msgEl.className)){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); } }).observe(msgEl,{attributes:true,attributeFilter:['class']}); }
-})();
-</script>
-<script>
-(function(){
-  var cells=[].slice.call(document.querySelectorAll('.otp-cell'));
-  var form=document.getElementById('form'), go=document.getElementById('go');
-  if(!cells.length||!form||!go)return;
-  var lastAuto='';
-  function code(){ return cells.map(function(c){ return (c.value||'').trim(); }).join(''); }
-  function fCodeVisible(){ var f=document.getElementById('fCode'); return !!(f&&f.style.display!=='none'); }
-  cells.forEach(function(c){
-    c.addEventListener('input',function(){
-      if(!fCodeVisible())return;
-      var code=code();
-      if(code.length===6&&code!==lastAuto){
-        lastAuto=code;
-        setTimeout(function(){ if(!go.disabled) go.click(); },140);
-      }
-    });
-  });
 })();
 </script>
 </body>
