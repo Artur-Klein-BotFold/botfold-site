@@ -684,6 +684,91 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     });
   });
 })();
+<script>
+(function(){
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function whenSb(cb){ if(window.supabase&&window.SUPABASE_URL){cb();} else {setTimeout(function(){whenSb(cb);},200);} }
+  whenSb(function(){
+    var sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+    /* 1. Аватарки слева от почты в «Пользователях» */
+    function patchUsers(){
+      document.querySelectorAll("table").forEach(function(t){
+        var head=t.querySelector("thead")||t.querySelector("tr");
+        if(!head||head.textContent.indexOf("Почта")<0)return;
+        sb.from("profiles").select("email,avatar_url").then(function(res){
+          var map={};
+          ((res&&res.data)||[]).forEach(function(p){ if(p.email)map[p.email.toLowerCase()]=p; });
+          t.querySelectorAll("tbody tr").forEach(function(tr){
+            if(tr.dataset.avpatch)return;
+            var mail=(tr.cells[0]&&tr.cells[0].textContent||"").trim().toLowerCase();
+            var p=map[mail]; if(!p)return; tr.dataset.avpatch="1";
+            if(p.avatar_url){
+              var img=document.createElement("img");
+              img.src=p.avatar_url;
+              img.style.cssText="width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px";
+              tr.cells[0].prepend(img);
+            }
+          });
+        });
+      });
+    }
+    setInterval(patchUsers,2500);
+
+    /* 2. Модерация отзывов от пользователей */
+    var modCard=null;
+    function ensureMod(){
+      if(modCard&&document.body.contains(modCard))return;
+      var anchor=null;
+      document.querySelectorAll(".h,.h3,h3").forEach(function(h){
+        if(/все отзывы/i.test(h.textContent))anchor=h.closest(".card")||h.parentElement;
+      });
+      if(!anchor)return;
+      modCard=document.createElement("div");
+      modCard.className="card"; modCard.style.marginTop="18px";
+      modCard.innerHTML='<div class="h3">Модерация отзывов от пользователей</div>'
+        +'<p class="p">Отзывы, оставленные через сайт. Публикуй — и они появятся на главной. Или удаляй.</p>'
+        +'<div id="bfModList" style="margin-top:10px;display:grid;gap:10px">Загрузка…</div>';
+      anchor.parentNode.insertBefore(modCard,anchor.nextSibling);
+      loadMod();
+    }
+    function loadMod(){
+      var list=document.getElementById("bfModList"); if(!list)return;
+      sb.from("reviews").select("*, profiles(first_name,last_name,avatar_url)").order("created_at",{ascending:false}).limit(50).then(function(res){
+        if(res.error){list.textContent="Ошибка: "+res.error.message;return;}
+        var rows=(res.data||[]).filter(function(r){return r.source==="user"&&!r.hidden;});
+        if(!rows.length){list.innerHTML='<p class="p">Пока нет отзывов от пользователей.</p>';return;}
+        list.innerHTML="";
+        rows.forEach(function(r){
+          var nm=r.name||((r.profiles&&(r.profiles.first_name+" "+(r.profiles.last_name||""))).trim())||"Пользователь";
+          var d=document.createElement("div");
+          d.style.cssText="border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:12px;background:rgba(255,255,255,.02)";
+          d.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'
+            +'<b>'+esc(nm)+'</b>'
+            +'<span style="color:#ffc94d;letter-spacing:2px">'+"\u2605".repeat(r.rating||5)+"\u2606".repeat(5-(r.rating||5))+'</span>'
+            +'<span class="badge '+(r.published?"b-pub":"b-draft")+'">'+(r.published?"опубликован":"на модерации")+'</span>'
+            +'<span style="margin-left:auto;color:#6b7494;font-size:12px">'+esc(r.author_email||"")+'</span></div>'
+            +'<div class="p">'+esc(r.text||"")+'</div>'
+            +'<div style="display:flex;gap:8px;margin-top:10px">'
+            +(r.published?'<button class="btn ghost" data-act="unpub">Снять с публикации</button>':'<button class="btn" data-act="pub">Опубликовать</button>')
+            +'<button class="btn ghost" data-act="del">Удалить</button></div>';
+          d.querySelectorAll("button").forEach(function(b){
+            b.addEventListener("click",function(){
+              if(b.dataset.act==="del"){
+                if(!confirm("Удалить отзыв навсегда?"))return;
+                sb.from("reviews").delete().eq("id",r.id).then(loadMod);
+              } else {
+                sb.from("reviews").update({published:b.dataset.act==="pub"}).eq("id",r.id).then(loadMod);
+              }
+            });
+          });
+          list.appendChild(d);
+        });
+      });
+    }
+    setInterval(ensureMod,1500);
+  });
+})();
 </script>
 </body>
 </html>
