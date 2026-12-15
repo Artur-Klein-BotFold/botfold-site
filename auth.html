@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BotFold 10.2: авто-проверка кода входа, понятные ошибки регистрации, фикс пустого экрана -->
+<!-- BotFold 10.3: карточка больше не пропадает при любой ошибке (фикс shake), сообщение об ошибке не стирается -->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -53,7 +53,6 @@ body::before{
   background:var(--panel); border:1px solid var(--line); border-radius:22px;
   padding:28px 26px 30px; backdrop-filter:blur(24px) saturate(1.8); -webkit-backdrop-filter:blur(24px) saturate(1.8);
   box-shadow:0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.09);
-  opacity:0; transform:translateY(14px) scale(.985); animation:enter .6s cubic-bezier(.22,1,.36,1) .12s forwards;
 }
 .card h1{font-family:'Unbounded',sans-serif; font-size:23px; font-weight:700; margin-bottom:6px; text-align:center}
 .card .sub{color:var(--muted); font-size:14px; text-align:center; margin-bottom:20px; line-height:1.5}
@@ -343,14 +342,13 @@ body::before{
     setTimeout(function(){ verifyOtpNow(code); }, 150);
   }
 
-  function switchToIn(prefill, mText, mKind){
+  function switchToIn(prefill){
     mode = "in";
     inMethod = "pw";
     mPw.className = "on"; mCode.className = "";
     if (typeof prefill === "string" && prefill) em.value = prefill;
     paint();
     pw.focus();
-    if (mText) setMsg(mText, mKind || "err");
   }
 
   function humanError(e){
@@ -397,14 +395,16 @@ body::before{
         if (res.error) {
           var emsg = ((res.error && res.error.message) || "").toLowerCase();
           if (emsg.indexOf("already registered") !== -1 || emsg.indexOf("already exists") !== -1) {
-            switchToIn(email, "Эта почта уже привязана к аккаунту BotFold. Введи пароль или запроси код на почту — она уже вписана в поле выше.", "err");
+            switchToIn(email);
+            setMsg("Эта почта уже привязана к аккаунту BotFold. Введи пароль или запроси код на почту.", "err");
             return;
           }
           setMsg(humanError(res.error), "err");
           return;
         }
-        if (res.data && res.data.user && (!res.data.user.identities || (Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0))) {
-          switchToIn(email, "Аккаунт с такой почтой уже есть. Введи пароль или запроси код на почту — она уже вписана в поле выше.", "err");
+        if (res.data && res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) {
+          switchToIn(email);
+          setMsg("Аккаунт с такой почтой уже есть. Введи пароль или запроси код на почту.", "err");
           return;
         }
         if (res.data && res.data.session) { window.location.replace("index.html"); return; }
