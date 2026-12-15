@@ -31,9 +31,10 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 .card{background:var(--panel); border:1px solid var(--line); border-radius:22px;
   padding:30px; backdrop-filter:blur(24px) saturate(1.8); -webkit-backdrop-filter:blur(24px) saturate(1.8);
   box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.09)}
-.who{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:22px}
+.who{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:22px}
 .who span{color:var(--muted); font-size:14px}
 .who span b{color:var(--txt)}
+.who-actions{display:flex; gap:10px; align-items:center; margin-left:auto}
 .out{border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--txt);
   font:inherit; font-weight:700; font-size:13.5px; padding:9px 16px; border-radius:11px; cursor:pointer;
   transition:background .2s, transform .15s}
@@ -47,8 +48,11 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 @media (max-width:480px){ .card{padding:22px 18px} }
 
 .ava{width:84px;height:84px;border-radius:50%;padding:3px;flex:none;
-  background:linear-gradient(135deg,#2aabee,#7c5cff,#e06bff)}
+  background:linear-gradient(135deg,#2aabee,#7c5cff,#e06bff);cursor:pointer;position:relative}
 .ava img{width:78px;height:78px;border-radius:50%;display:block;object-fit:cover}
+.ava::after{content:"📷";position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;
+  background:#1c1430;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:12px}
+.ava:hover{filter:brightness(1.15)}
 .hdr{display:flex;gap:16px;align-items:center;margin-bottom:14px}
 .fact{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);
   padding:11px 2px;font-size:14.5px}
@@ -67,7 +71,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 .go:active{transform:scale(.97)}
 .ok{color:#7ee2a8}
 .err{color:#ff8d8d}
-@media (max-width:560px){ .grid2{grid-template-columns:1fr} }
+@media (max-width:560px){ .grid2{grid-template-columns:1fr} .who span{margin-right:0} }
 
 /* ── 10.0 UI-refresh ── */
 @keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
@@ -126,11 +130,13 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     <div class="card">
     <div class="who">
       <span id="whoLine">Загружаем профиль…</span>
-      <a href="admin.html" class="out" id="admLink" style="display:none;text-decoration:none">Админка</a>
-      <button type="button" class="out" id="out">Выйти</button>
+      <div class="who-actions">
+        <a href="admin.html" class="out" id="admLink" style="display:none;text-decoration:none">Админка</a>
+        <button type="button" class="out" id="out">Выйти</button>
+      </div>
     </div>
     <div class="hdr">
-      <div class="ava" id="avaBig"><span id="avaTxt">Б</span></div>
+      <div class="ava" id="avaBig" title="Нажми, чтобы сменить фото"><span id="avaTxt">Б</span></div>
       <div>
         <h2 class="h" id="hello">Привет!</h2>
         <p class="p">Твой профиль BotFold. Данные хранятся в аккаунте Supabase.</p>
@@ -163,7 +169,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
       <p class="p" style="margin-top:4px">Здесь будут появляться твои заказанные боты и сайты — Артур добавляет их по ходу работы.</p>
       <div id="projList" class="proj-list"></div>
     </div>
-    <div class="box"><b>Скоро здесь:</b> загрузка своей аватарки и личные файлы — добавлю в следующем обновлении.</div>
+    <div class="box"><b>Скоро здесь:</b> личные файлы — добавлю в следующем обновлении.</div>
     <p class="p" style="margin-top:18px"><a href="index.html" style="color:#4cc2ff;text-decoration:none">← на главную BotFold</a></p>
   </div>
 </div>
@@ -186,9 +192,12 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
   var vMail = document.getElementById("vMail");
   var vPhone = document.getElementById("vPhone");
   var vReg = document.getElementById("vReg");
+  var avaBig = document.getElementById("avaBig");
+  var avaTxt = document.getElementById("avaTxt");
   var sb = null;
   try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
   if (!sb) { window.location.replace("auth.html"); return; }
+  var curUser = null;
   function setMsg(t, ok){
     if (msg) { msg.textContent = t; msg.className = "p " + (ok ? "ok" : "err"); }
   }
@@ -196,10 +205,27 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     var shown = ((md.first_name || "") + (md.last_name ? " " + md.last_name : "")).trim();
     return shown || mail || "Привет!";
   }
+  function applyAvatar(url){
+    if (!url) return;
+    avaBig.innerHTML = '<img src="' + url + '" alt="Аватар">';
+  }
+  function syncProfiles(extra){
+    if (!curUser) return;
+    var row = {
+      id: curUser.id,
+      email: curUser.email || "",
+      first_name: inName.value.trim(),
+      last_name: inSur.value.trim(),
+      phone: inPhone.value.trim()
+    };
+    if (extra && extra.avatar_url) row.avatar_url = extra.avatar_url;
+    sb.from("profiles").upsert(row);
+  }
   sb.auth.getSession().then(function(r){
     var s = r && r.data && r.data.session;
     if (!s) { window.location.replace("auth.html"); return; }
     var u = s.user || {}, md = u.user_metadata || {}, mail = u.email || "";
+    curUser = u;
     sb.from("admins").select("*").eq("user_id", u.id)
       .then(function(res){
         if (res && res.data && res.data.length) {
@@ -226,6 +252,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     inName.value = md.first_name || "";
     inSur.value = md.last_name || "";
     inPhone.value = md.phone || "";
+    applyAvatar(md.avatar_url);
   });
   saveInfo.addEventListener("click", function(){
     var data = { first_name: inName.value.trim(), last_name: inSur.value.trim(), phone: inPhone.value.trim() };
@@ -238,6 +265,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
         vName.textContent = data.first_name || "—";
         vSur.textContent = data.last_name || "—";
         vPhone.textContent = data.phone || "Не указан";
+        syncProfiles();
         setMsg("Данные сохранены.", true);
       })
       .catch(function(){ setMsg("Нет связи с сервером аккаунтов. Проверь интернет и попробуй снова.", false); });
@@ -252,6 +280,45 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
         setMsg("Пароль обновлён. В следующий раз входи с новым.", true);
       })
       .catch(function(){ setMsg("Нет связи с сервером аккаунтов. Проверь интернет и попробуй снова.", false); });
+  });
+  /* ── аватар ── */
+  var fileInput = document.createElement("input");
+  fileInput.type = "file"; fileInput.accept = "image/*"; fileInput.style.display = "none";
+  document.body.appendChild(fileInput);
+  avaBig.addEventListener("click", function(){
+    if (!curUser) { setMsg("Сначала войди в аккаунт.", false); return; }
+    fileInput.click();
+  });
+  fileInput.addEventListener("change", function(){
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { setMsg("Файл больше 10 МБ — выбери картинку поменьше.", false); return; }
+    setMsg("Обрабатываем фото…", true);
+    var img = new Image(), fr = new FileReader();
+    fr.onload = function(){
+      img.onload = function(){
+        var side = Math.min(img.width, img.height);
+        var c = document.createElement("canvas"); c.width = c.height = 256;
+        c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+        c.toBlob(function(blob){
+          if (!blob) { setMsg("Не удалось обработать фото.", false); return; }
+          var path = curUser.id + "/avatar.jpg";
+          sb.storage.from("avatars").upload(path, blob, { upsert: true, cacheControl: "3600", contentType: "image/jpeg" })
+            .then(function(r){
+              if (r.error) { setMsg("Фото не загрузилось: " + r.error.message, false); return; }
+              var url = sb.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+              sb.auth.updateUser({ data: { avatar_url: url } }).then(function(r2){
+                if (r2.error) { setMsg("Фото загружено, но не сохранилось в профиле: " + r2.error.message, false); return; }
+                applyAvatar(url);
+                syncProfiles({ avatar_url: url });
+                setMsg("Фото обновлено.", true);
+              });
+            });
+        }, "image/jpeg", 0.9);
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(f);
   });
   out.addEventListener("click", function(){
     sb.auth.signOut().then(function(){ window.location.replace("index.html"); });
