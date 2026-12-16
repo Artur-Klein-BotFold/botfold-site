@@ -71,21 +71,8 @@ select{appearance:none; cursor:pointer}
 .acts{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
 .acts select{max-width:190px; font-size:13px; padding:7px 10px}
 @media (max-width:600px){ .card{padding:18px} }
-
-/* ── тёмные выпадающие списки (вместо системного белого) ── */
-select{
-  background:#17112b;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23a3acc2' stroke-width='2' stroke-linecap='round'/></svg>");
-  background-repeat:no-repeat;
-  background-position:right 12px center;
-  color:#eef1f7;
-  border-color:rgba(255,255,255,.14);
-}
-select:hover{border-color:rgba(124,92,255,.55)}
-select:focus{border-color:#7c5cff; box-shadow:0 0 0 3px rgba(124,92,255,.22)}
-.acts select{background-position:right 8px center; padding-right:26px}
-select option, select optgroup{background:#17112b; color:#eef1f7}
-select option:hover, select option:checked{background:#2b1f52; color:#fff}
+select{color-scheme:dark}
+select option,select optgroup{background:#17112b;color:#eef1f7}
 </style>
 </head>
 <body>

@@ -143,34 +143,8 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .badge.b-cancel{background:rgba(255,92,122,.12); color:#ff5c7a; border-color:rgba(255,92,122,.35)}
 .badge.b-urg{background:rgba(224,107,255,.14); color:#e59cff; border-color:rgba(224,107,255,.35)}
 @media (max-width:640px){.ad-2{grid-template-columns:1fr}}
-
-/* ── тёмные выпадающие списки (вместо системного белого) ── */
-select, .ad-row select, .ad-item select{
-  background:#17112b;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23a3acc2' stroke-width='2' stroke-linecap='round'/></svg>");
-  background-repeat:no-repeat;
-  background-position:right 12px center;
-  color:#eef1f7;
-  border:1px solid rgba(255,255,255,.14);
-  border-radius:10px;
-  appearance:none; -webkit-appearance:none;
-  padding:10px 34px 10px 12px;
-  font:inherit; cursor:pointer;
-  transition:border-color .15s, box-shadow .15s;
-}
-select:hover{border-color:rgba(124,92,255,.55)}
-.ad-row select:focus, select:focus{outline:none; border-color:#7c5cff; box-shadow:0 0 0 3px rgba(124,92,255,.22)}
-.ad-item select{padding:5px 28px 5px 8px; background-position:right 8px center}
-select option, select optgroup{background:#17112b; color:#eef1f7}
-select option:hover, select option:checked{background:#2b1f52; color:#fff}
-
-/* ── окно подтверждения удаления ── */
-.modal-back{position:fixed; inset:0; z-index:50; background:rgba(5,3,12,.72); backdrop-filter:blur(3px);
-  display:flex; align-items:center; justify-content:center; padding:20px}
-.modal-box{background:#17112b; border:1px solid rgba(255,255,255,.12); border-radius:16px;
-  max-width:430px; width:100%; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.55)}
-.modal-box h3{font-family:'Unbounded',sans-serif; font-size:17px; margin-bottom:8px}
-.modal-box .p{margin:0 0 16px}
+select{color-scheme:dark}
+select option,select optgroup{background:#17112b;color:#eef1f7}
 </style>
 </head>
 <body>
@@ -257,7 +231,7 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
         <h2 class="h">Проекты клиентов</h2>
         <div class="ad-row"><label>Почта клиента (как в его аккаунте)</label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
         <div class="ad-2" style="margin-bottom:10px">
-          <div class="ad-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Название проекта: бот, сайт, лендинг…"></div>
+          <div class="ad-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Название проекта клиента"></div>
           <div class="ad-row" style="margin:0"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
         </div>
         <div class="ad-row"><label>Ссылка на проект</label><input id="pUrl" type="url" placeholder="https://… или t.me/…"></div>
@@ -275,7 +249,7 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
     <section id="scrD" class="hidden">
       <div class="card">
         <h2 class="h">Заказы с сайта</h2>
-        <p class="p">Оплаты приходят напрямую на твою карту. Доп. статус «Домен зарегистрирован» — отдельная отметка для сайтов с доменами. Статусы идут по порядку: оплата → подтверждение → работа → тест → готово. Лишние или тестовые заявки удаляй кнопкой «Удалить» — восстановить их нельзя.</p>
+        <p class="p">Оплаты приходят напрямую на твою карту. Доп. статус «Домен зарегистрирован» — для сайтов с доменами. Лишние или тестовые заявки удаляй кнопкой «Удалить» — восстановить их нельзя. Порядок статусов: оплата → подтверждение → работа → тест → готово.</p>
         <div class="ord-filters">
           <div class="ord-stats" id="ordStats">Загрузка…</div>
           <div class="ord-tabs" id="ordTabs">
@@ -313,16 +287,6 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
   </div>
 </div>
 
-    <div class="modal-back hidden" id="confirmBack">
-      <div class="modal-box">
-        <h3 id="confirmTitle">Удалить?</h3>
-        <p class="p" id="confirmText"></p>
-        <div class="btnline" style="justify-content:flex-end">
-          <button type="button" class="btn danger" id="confirmYes">Да, удалить</button>
-          <button type="button" class="btn ghost" id="confirmNo">Отмена</button>
-        </div>
-      </div>
-    </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
@@ -542,12 +506,11 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
     });
   }
   function delReview(r){
-    askConfirm("Удалить отзыв?", "Отзыв от «" + r.author_name + "» будет удалён безвозвратно — восстановить его нельзя.", function(){
-      setMsg("Удаляем…", true);
-      sb.from("reviews").delete().eq("id", r.id).then(function(res){
-        if (res.error) { setMsg("Не удалилось: " + why(res.error), false); return; }
-        loadReviews(); setMsg("Отзыв удалён.", true);
-      });
+    if (!confirm("Удалить отзыв от «" + r.author_name + "» безвозвратно?")) return;
+    setMsg("Удаляем…", true);
+    sb.from("reviews").delete().eq("id", r.id).then(function(res){
+      if (res.error) { setMsg("Не удалилось: " + why(res.error), false); return; }
+      loadReviews(); setMsg("Отзыв удалён.", true);
     });
   }
   $("rAdd").addEventListener("click", function(){
@@ -609,17 +572,16 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
   });
   $("projList").addEventListener("click", function(e){
     var b = e.target.closest("button[data-del]"); if (!b) return;
-    askConfirm("Удалить проект?", "Проект будет удалён безвозвратно — восстановить его нельзя.", function(){
-      sb.from("projects").delete().eq("id", b.getAttribute("data-del")).then(function(r){
-        if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
-        loadProjects();
-      });
+    if (!confirm("Удалить этот проект безвозвратно?")) return;
+    sb.from("projects").delete().eq("id", b.getAttribute("data-del")).then(function(r){
+      if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
+      loadProjects();
     });
   });
   $("pAdd").addEventListener("click", function(){
     var email = $("pEmail").value.trim(), title = $("pTitle").value.trim();
     if (!email || !title) { setMsg("Укажи почту клиента и название проекта.", false); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setMsg("Почта клиента выглядит неправильно — проверь формат, например client@mail.ru.", false); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg("Почта клиента выглядит некорректно — проверь её.", false); return; }
     setMsg("Сохраняем…", true);
     sb.from("projects").insert({
       owner_email: email, title: title, kind: $("pKind").value,
@@ -685,7 +647,7 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
     if (orders.errorShown) return;
     var paid = ["Оплачен","В работе","На тесте","Домен зарегистрирован","Готов"], sum = 0, n = 0;
     orders.forEach(function(o){ if (paid.indexOf(o.status) >= 0){ sum += +o.price || 0; n++; } });
-    el.innerHTML = "Заказы за всё время: <b>" + orders.length + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
+    el.innerHTML = "Всего заказов (за всё время): <b>" + orders.length + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
   }
   function loadOrders(){
     $("ordersList").innerHTML = "<p class='p'>Загрузка…</p>";
@@ -712,11 +674,10 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
     }
     var dl = e.target.closest("button[data-del]");
     if (dl){
-      askConfirm("Удалить заказ?", "Заказ будет удалён безвозвратно — восстановить его нельзя.", function(){
-        sb.from("orders").delete().eq("id", dl.getAttribute("data-del")).then(function(r){
-          if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
-          loadOrders();
-        });
+      if (!confirm("Удалить эту заявку безвозвратно?")) return;
+      sb.from("orders").delete().eq("id", dl.getAttribute("data-del")).then(function(r){
+        if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
+        loadOrders();
       });
     }
   });
@@ -755,13 +716,11 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
     }
     var rev = e.target.closest("button[data-untester]");
     if (rev){
-      askConfirm("Снять роль тестировщика?", "Человек потеряет доступ к панели тестировщика.", function(){
-        setMsg("Снимаем роль…", true);
-        sb.from("admins").delete().eq("user_id", rev.getAttribute("data-untester")).eq("role", "tester").then(function(r){
-          if (r.error) { setMsg("Не получилось: " + why(r.error), false); return; }
-          setMsg("Роль снята — доступ к панели тестировщика закрыт.", true);
-          loadUsers();
-        });
+      setMsg("Снимаем роль…", true);
+      sb.from("admins").delete().eq("user_id", rev.getAttribute("data-untester")).eq("role", "tester").then(function(r){
+        if (r.error) { setMsg("Не получилось: " + why(r.error), false); return; }
+        setMsg("Роль снята — доступ к панели тестировщика закрыт.", true);
+        loadUsers();
       });
     }
   });
@@ -808,30 +767,6 @@ select option:hover, select option:checked{background:#2b1f52; color:#fff}
       setMsg("Статус бага обновлён.", true);
     });
   });
-
-  /* ── окно подтверждения вместо мгновенного удаления ── */
-  function askConfirm(title, text, onYes){
-    var back = $("confirmBack");
-    if (!back){ if (confirm(text)) onYes(); return; }
-    $("confirmTitle").textContent = title;
-    $("confirmText").textContent = text;
-    back.classList.remove("hidden");
-    var yes = $("confirmYes"), no = $("confirmNo");
-    function close(){
-      back.classList.add("hidden");
-      yes.removeEventListener("click", okH);
-      no.removeEventListener("click", close);
-      back.removeEventListener("click", bgH);
-      document.removeEventListener("keydown", keyH);
-    }
-    function okH(){ close(); onYes(); }
-    function bgH(e){ if (e.target === back) close(); }
-    function keyH(e){ if (e.key === "Escape") close(); }
-    yes.addEventListener("click", okH);
-    no.addEventListener("click", close);
-    back.addEventListener("click", bgH);
-    document.addEventListener("keydown", keyH);
-  }
 
   /* ── выход и вход ── */
   $("out").addEventListener("click", function(){
