@@ -439,11 +439,11 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       sb.from("admins").select("user_id,role").then(function(ar){
         rolesMap = {};
         (ar.data || []).forEach(function(a){ rolesMap[a.user_id] = a.role; });
-        renderUsers();
+        safeTable(renderUsers);
       });
     });
   }
-  $("q").addEventListener("input", renderUsers);
+  $("q").addEventListener("input", function(){ safeTable(renderUsers); });
 
   /* ── ОТЗЫВЫ ── */
   var reviews = [], starsVal = 5;
@@ -495,7 +495,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         return;
       }
       reviews = r.data || [];
-      renderReviews();
+      safeList("revList", renderReviews);
     });
   }
   function togglePub(r, val){
@@ -560,7 +560,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         return;
       }
       projects = r.data || [];
-      renderProj();
+      safeList("projList", renderProj);
     });
   }
   $("projList").addEventListener("change", function(e){
@@ -602,6 +602,19 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
   }
   function kindLbl(k){ return k === "site" ? "Сайт" : (k === "bot" ? "Бот" : (k === "full" ? "Под ключ" : (k || "Заказ"))); }
   function fmtRub(n){ return (n || 0).toLocaleString("ru-RU") + " \u20BD"; }
+  function safeList(boxId, fn){
+    try { fn(); } catch(e) {
+      var b = $(boxId);
+      if (b) b.innerHTML = "<p class='p err'>Ошибка отрисовки: " + esc((e && e.message) || String(e)) + "</p>";
+    }
+  }
+  function safeTable(fn){
+    try { fn(); } catch(e) {
+      var b = $("usersBody");
+      if (b) b.innerHTML = "<tr><td colspan='6' class='err'>Ошибка отрисовки: " + esc((e && e.message) || String(e)) + "</td></tr>";
+    }
+  }
+
   function renderOrders(){
     var box = $("ordersList"); box.innerHTML = "";
     if (!orders.length){
@@ -659,7 +672,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         return;
       }
       orders = r.data || [];
-      renderOrders();
+      safeList("ordersList", renderOrders);
     });
   }
   $("ordersList").addEventListener("change", function(e){
@@ -686,11 +699,11 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     document.querySelectorAll("#ordTabs .ft").forEach(function(x){ x.classList.remove("on"); });
     b.classList.add("on");
     ordFilter = b.getAttribute("data-f");
-    renderOrders();
+     safeList("ordersList", renderOrders);
   });
   $("ordSearch").addEventListener("input", function(){
     ordQuery = $("ordSearch").value.trim().toLowerCase();
-    renderOrders();
+    safeList("ordersList", renderOrders);
   });
 
   /* ── РОЛИ И БАГ-РЕПОРТЫ ── */
@@ -757,7 +770,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         return;
       }
       bugs = r.data || [];
-      renderBugs();
+      safeList("bugsList", renderBugs);
     });
   }
   $("bugsList").addEventListener("change", function(e){
