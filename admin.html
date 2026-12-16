@@ -144,32 +144,33 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .badge.b-urg{background:rgba(224,107,255,.14); color:#e59cff; border-color:rgba(224,107,255,.35)}
 @media (max-width:640px){.ad-2{grid-template-columns:1fr}}
 
-/* ── кастомные выпадающие списки ── */
-.csel{position:relative; display:inline-block; min-width:160px; font-size:13.5px}
-.ad-row .csel{display:block; width:100%}
-.ad-item .acts .csel{min-width:170px}
-.csel-native{display:none}
-.csel-btn{width:100%; text-align:left; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05);
-  color:#eef1f7; font:inherit; padding:9px 34px 9px 12px; border-radius:10px; cursor:pointer; position:relative;
-  transition:border-color .2s, background .2s}
-.csel-btn::after{content:""; position:absolute; right:13px; top:50%; width:8px; height:8px;
-  border-right:1.5px solid #a3acc2; border-bottom:1.5px solid #a3acc2; transform:translateY(-70%) rotate(45deg); pointer-events:none}
-.csel-btn:hover,.csel.open .csel-btn{border-color:rgba(124,92,255,.6); background:rgba(255,255,255,.07)}
-.ad-item .acts .csel-btn{padding:5px 30px 5px 10px; border-radius:8px; font-size:12.5px}
-.csel-pop{position:absolute; left:0; min-width:100%; top:calc(100% + 6px); background:#17112b;
-  border:1px solid rgba(255,255,255,.13); border-radius:12px; padding:6px;
-  box-shadow:0 18px 50px rgba(0,0,0,.55); z-index:60; max-height:260px; overflow:auto; display:none}
-.csel.open .csel-pop{display:block; animation:fadeUp .18s ease both}
-.csel-opt{position:relative; padding:9px 34px 9px 12px; border-radius:8px; color:#dde3ef; cursor:pointer; white-space:nowrap; transition:background .15s, color .15s}
-.csel-opt:hover{background:linear-gradient(90deg,rgba(42,171,238,.22),rgba(124,92,255,.26)); color:#fff}
-.csel-opt.on{color:#fff; font-weight:700}
-.csel-chk{position:absolute; right:11px; top:50%; transform:translateY(-50%); color:#8f9dff; font-weight:700}
+/* ── тёмные выпадающие списки (вместо системного белого) ── */
+select, .ad-row select, .ad-item select{
+  background:#17112b;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23a3acc2' stroke-width='2' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  color:#eef1f7;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:10px;
+  appearance:none; -webkit-appearance:none;
+  padding:10px 34px 10px 12px;
+  font:inherit; cursor:pointer;
+  transition:border-color .15s, box-shadow .15s;
+}
+select:hover{border-color:rgba(124,92,255,.55)}
+.ad-row select:focus, select:focus{outline:none; border-color:#7c5cff; box-shadow:0 0 0 3px rgba(124,92,255,.22)}
+.ad-item select{padding:5px 28px 5px 8px; background-position:right 8px center}
+select option, select optgroup{background:#17112b; color:#eef1f7}
+select option:hover, select option:checked{background:#2b1f52; color:#fff}
 
-/* ── модалка подтверждения ── */
-.ask{position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:20px}
-.ask::before{content:""; position:absolute; inset:0; background:rgba(5,3,12,.62); backdrop-filter:blur(4px)}
-.ask-box{position:relative; width:min(430px,100%); background:#17112b; border:1px solid rgba(255,255,255,.13);
-  border-radius:18px; padding:22px; box-shadow:0 30px 80px rgba(0,0,0,.6); animation:fadeUp .25s cubic-bezier(.2,.8,.2,1) both}
+/* ── окно подтверждения удаления ── */
+.modal-back{position:fixed; inset:0; z-index:50; background:rgba(5,3,12,.72); backdrop-filter:blur(3px);
+  display:flex; align-items:center; justify-content:center; padding:20px}
+.modal-box{background:#17112b; border:1px solid rgba(255,255,255,.12); border-radius:16px;
+  max-width:430px; width:100%; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.modal-box h3{font-family:'Unbounded',sans-serif; font-size:17px; margin-bottom:8px}
+.modal-box .p{margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -256,7 +257,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
         <h2 class="h">Проекты клиентов</h2>
         <div class="ad-row"><label>Почта клиента (как в его аккаунте)</label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
         <div class="ad-2" style="margin-bottom:10px">
-          <div class="ad-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Например: сайт-визитка или бот для заявок"></div>
+          <div class="ad-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Название проекта: бот, сайт, лендинг…"></div>
           <div class="ad-row" style="margin:0"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
         </div>
         <div class="ad-row"><label>Ссылка на проект</label><input id="pUrl" type="url" placeholder="https://… или t.me/…"></div>
@@ -274,7 +275,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     <section id="scrD" class="hidden">
       <div class="card">
         <h2 class="h">Заказы с сайта</h2>
-        <p class="p">Оплаты приходят напрямую на твою карту. Лишние или тестовые заявки удаляй кнопкой «Удалить» — восстановить их нельзя.<br>Порядок статусов: «Ожидает оплаты» → «Ожидает подтверждения» → «В работе» → «На тесте» → «Готов». «Домен зарегистрирован» — отдельная отметка для сайтов с доменами, её ставишь вместе с текущим статусом.</p>
+        <p class="p">Оплаты приходят напрямую на твою карту. Доп. статус «Домен зарегистрирован» — отдельная отметка для сайтов с доменами. Статусы идут по порядку: оплата → подтверждение → работа → тест → готово. Лишние или тестовые заявки удаляй кнопкой «Удалить» — восстановить их нельзя.</p>
         <div class="ord-filters">
           <div class="ord-stats" id="ordStats">Загрузка…</div>
           <div class="ord-tabs" id="ordTabs">
@@ -312,20 +313,17 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
   </div>
 </div>
 
-<div class="hidden" id="askWrap">
-    <div class="ask">
-      <div class="ask-box">
-        <div class="h3" id="askTitle" style="font-size:16px; margin-bottom:8px"></div>
-        <p class="p" id="askText" style="margin-bottom:6px"></p>
-        <div class="btnline">
-          <button type="button" class="btn danger" id="askYes">Удалить</button>
-          <button type="button" class="btn ghost" id="askNo">Отмена</button>
+    <div class="modal-back hidden" id="confirmBack">
+      <div class="modal-box">
+        <h3 id="confirmTitle">Удалить?</h3>
+        <p class="p" id="confirmText"></p>
+        <div class="btnline" style="justify-content:flex-end">
+          <button type="button" class="btn danger" id="confirmYes">Да, удалить</button>
+          <button type="button" class="btn ghost" id="confirmNo">Отмена</button>
         </div>
       </div>
     </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
 (function(){
@@ -544,15 +542,13 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     });
   }
   function delReview(r){
-    askConfirm("Удалить отзыв?",
-      "Отзыв от «" + r.author_name + "» исчезнет с сайта и из админки. Восстановить его нельзя.",
-      "Удалить отзыв", function(){
-        setMsg("Удаляем…", true);
-        sb.from("reviews").delete().eq("id", r.id).then(function(res){
-          if (res.error) { setMsg("Не удалилось: " + why(res.error), false); return; }
-          loadReviews(); setMsg("Отзыв удалён.", true);
-        });
+    askConfirm("Удалить отзыв?", "Отзыв от «" + r.author_name + "» будет удалён безвозвратно — восстановить его нельзя.", function(){
+      setMsg("Удаляем…", true);
+      sb.from("reviews").delete().eq("id", r.id).then(function(res){
+        if (res.error) { setMsg("Не удалилось: " + why(res.error), false); return; }
+        loadReviews(); setMsg("Отзыв удалён.", true);
       });
+    });
   }
   $("rAdd").addEventListener("click", function(){
     var name = $("rName").value.trim(), body = $("rBody").value.trim();
@@ -613,22 +609,17 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
   });
   $("projList").addEventListener("click", function(e){
     var b = e.target.closest("button[data-del]"); if (!b) return;
-    var p = projects.filter(function(x){ return String(x.id) === b.getAttribute("data-del"); })[0];
-    askConfirm("Удалить проект?",
-      "«" + ((p && p.title) || "Проект") + "» исчезнет из админки и из профиля клиента. Восстановить его нельзя.",
-      "Удалить проект", function(){
-        sb.from("projects").delete().eq("id", b.getAttribute("data-del")).then(function(r){
-          if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
-          loadProjects();
-        });
+    askConfirm("Удалить проект?", "Проект будет удалён безвозвратно — восстановить его нельзя.", function(){
+      sb.from("projects").delete().eq("id", b.getAttribute("data-del")).then(function(r){
+        if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
+        loadProjects();
       });
+    });
   });
   $("pAdd").addEventListener("click", function(){
     var email = $("pEmail").value.trim(), title = $("pTitle").value.trim();
     if (!email || !title) { setMsg("Укажи почту клиента и название проекта.", false); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      setMsg("В почте клиента похоже опечатка — проверь адрес (пример: client@mail.ru).", false); return;
-    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setMsg("Почта клиента выглядит неправильно — проверь формат, например client@mail.ru.", false); return; }
     setMsg("Сохраняем…", true);
     sb.from("projects").insert({
       owner_email: email, title: title, kind: $("pKind").value,
@@ -694,7 +685,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     if (orders.errorShown) return;
     var paid = ["Оплачен","В работе","На тесте","Домен зарегистрирован","Готов"], sum = 0, n = 0;
     orders.forEach(function(o){ if (paid.indexOf(o.status) >= 0){ sum += +o.price || 0; n++; } });
-    el.innerHTML = "Всего заказов (за всё время, последние 200): <b>" + orders.length + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
+    el.innerHTML = "Заказы за всё время: <b>" + orders.length + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
   }
   function loadOrders(){
     $("ordersList").innerHTML = "<p class='p'>Загрузка…</p>";
@@ -721,15 +712,12 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     }
     var dl = e.target.closest("button[data-del]");
     if (dl){
-      var o = orders.filter(function(x){ return String(x.id) === dl.getAttribute("data-del"); })[0];
-      askConfirm("Удалить заказ?",
-        "Заказ" + (o && o.name ? " от «" + o.name + "»" : "") + " исчезнет безвозвратно. Восстановить его нельзя.",
-        "Удалить заказ", function(){
-          sb.from("orders").delete().eq("id", dl.getAttribute("data-del")).then(function(r){
-            if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
-            loadOrders();
-          });
+      askConfirm("Удалить заказ?", "Заказ будет удалён безвозвратно — восстановить его нельзя.", function(){
+        sb.from("orders").delete().eq("id", dl.getAttribute("data-del")).then(function(r){
+          if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
+          loadOrders();
         });
+      });
     }
   });
   $("ordTabs").addEventListener("click", function(e){
@@ -767,11 +755,13 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     }
     var rev = e.target.closest("button[data-untester]");
     if (rev){
-      setMsg("Снимаем роль…", true);
-      sb.from("admins").delete().eq("user_id", rev.getAttribute("data-untester")).eq("role", "tester").then(function(r){
-        if (r.error) { setMsg("Не получилось: " + why(r.error), false); return; }
-        setMsg("Роль снята — доступ к панели тестировщика закрыт.", true);
-        loadUsers();
+      askConfirm("Снять роль тестировщика?", "Человек потеряет доступ к панели тестировщика.", function(){
+        setMsg("Снимаем роль…", true);
+        sb.from("admins").delete().eq("user_id", rev.getAttribute("data-untester")).eq("role", "tester").then(function(r){
+          if (r.error) { setMsg("Не получилось: " + why(r.error), false); return; }
+          setMsg("Роль снята — доступ к панели тестировщика закрыт.", true);
+          loadUsers();
+        });
       });
     }
   });
@@ -819,91 +809,29 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
     });
   });
 
-
-  /* ── кастомные выпадающие списки (нативный select остаётся, но скрыт) ── */
-  function upgradeSelect(sel){
-    if (sel.getAttribute("data-csel")) return;
-    sel.setAttribute("data-csel", "1");
-    var wrap = document.createElement("div");
-    wrap.className = "csel";
-    sel.parentNode.insertBefore(wrap, sel);
-    wrap.appendChild(sel);
-    sel.classList.add("csel-native");
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "csel-btn";
-    var pop = document.createElement("div"); pop.className = "csel-pop";
-    function label(){
-      var o = sel.options[sel.selectedIndex];
-      return o ? o.text : "";
+  /* ── окно подтверждения вместо мгновенного удаления ── */
+  function askConfirm(title, text, onYes){
+    var back = $("confirmBack");
+    if (!back){ if (confirm(text)) onYes(); return; }
+    $("confirmTitle").textContent = title;
+    $("confirmText").textContent = text;
+    back.classList.remove("hidden");
+    var yes = $("confirmYes"), no = $("confirmNo");
+    function close(){
+      back.classList.add("hidden");
+      yes.removeEventListener("click", okH);
+      no.removeEventListener("click", close);
+      back.removeEventListener("click", bgH);
+      document.removeEventListener("keydown", keyH);
     }
-    function renderPop(){
-      pop.innerHTML = "";
-      Array.prototype.forEach.call(sel.options, function(o, i){
-        var it = document.createElement("div");
-        it.className = "csel-opt" + (i === sel.selectedIndex ? " on" : "");
-        it.textContent = o.text;
-        if (i === sel.selectedIndex){
-          var ch = document.createElement("span"); ch.className = "csel-chk"; ch.textContent = "\u2713";
-          it.appendChild(ch);
-        }
-        it.addEventListener("click", function(){
-          if (sel.selectedIndex !== i){
-            sel.selectedIndex = i;
-            sel.dispatchEvent(new Event("change", { bubbles:true }));
-          }
-          wrap.classList.remove("open");
-        });
-        pop.appendChild(it);
-      });
-    }
-    btn.textContent = label();
-    sel.addEventListener("change", function(){ btn.textContent = label(); });
-    btn.addEventListener("click", function(e){
-      e.stopPropagation();
-      var was = wrap.classList.contains("open");
-      closeAllCsel();
-      if (was) return;
-      renderPop();
-      wrap.classList.add("open");
-      var r = btn.getBoundingClientRect();
-      var need = pop.offsetHeight + 14;
-      if (r.bottom + need > window.innerHeight && r.top > need){
-        pop.style.top = "auto"; pop.style.bottom = "calc(100% + 6px)";
-      } else {
-        pop.style.top = ""; pop.style.bottom = "auto";
-      }
-    });
-    wrap.appendChild(btn); wrap.appendChild(pop);
+    function okH(){ close(); onYes(); }
+    function bgH(e){ if (e.target === back) close(); }
+    function keyH(e){ if (e.key === "Escape") close(); }
+    yes.addEventListener("click", okH);
+    no.addEventListener("click", close);
+    back.addEventListener("click", bgH);
+    document.addEventListener("keydown", keyH);
   }
-  function closeAllCsel(){
-    document.querySelectorAll(".csel.open").forEach(function(w){ w.classList.remove("open"); });
-  }
-  document.addEventListener("click", function(e){
-    if (!(e.target.closest && e.target.closest(".csel"))) closeAllCsel();
-  });
-  function upgradeAllSelects(root){
-    (root || document).querySelectorAll("select").forEach(upgradeSelect);
-  }
-  upgradeAllSelects();
-  new MutationObserver(function(){ upgradeAllSelects(); })
-    .observe(document.documentElement, { childList:true, subtree:true });
-
-  /* ── модалка подтверждения удаления ── */
-  var askCb = null;
-  function askConfirm(title, text, yesLabel, cb){
-    $("askTitle").textContent = title;
-    $("askText").textContent = text;
-    $("askYes").textContent = yesLabel || "Удалить";
-    askCb = cb;
-    $("askWrap").classList.remove("hidden");
-  }
-  function askClose(){ $("askWrap").classList.add("hidden"); askCb = null; }
-  $("askYes").addEventListener("click", function(){ var cb = askCb; askClose(); if (cb) cb(); });
-  $("askNo").addEventListener("click", askClose);
-  $("askWrap").addEventListener("click", function(e){ if (e.target.closest(".ask-box")) return; askClose(); });
-  document.addEventListener("keydown", function(e){
-    if (e.key === "Escape" && !$("askWrap").classList.contains("hidden")) askClose();
-  });
 
   /* ── выход и вход ── */
   $("out").addEventListener("click", function(){
