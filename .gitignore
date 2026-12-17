@@ -1,0 +1,11 @@
+# Локальные файлы, которые не должны попадать в репозиторий
+.env
+.env.*
+*.local
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
+
+# supabase-config.js НЕ игнорируется намеренно:
+# GitHub Pages раздаёт его как статический файл, а ключ там publishable.

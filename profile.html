@@ -444,7 +444,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     sb.from('order_messages').select('*').eq('order_id', oid).order('created_at').limit(200).then(function(res){
       box.innerHTML = "";
       var rows = (res && res.data) || [];
-      if (res && res.error){ box.innerHTML = '<div class="cm-sys">Не загрузилось: ' + esc(why ? why(res.error) : (res.error && res.error.message) || '') + '</div>'; return; }
+      if (res && res.error){ box.innerHTML = '<div class="cm-sys">Не загрузилось: ' + esc((res.error && res.error.message) || 'неизвестная ошибка') + '</div>'; return; }
       if (!rows.length){ box.innerHTML = '<div class="cm-sys">Пока сообщений нет — напиши первым.</div>'; return; }
       rows.forEach(function(m){
         var div = document.createElement("div");
@@ -460,7 +460,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     var input = document.getElementById("pci" + oid); if (!input) return;
     var text = input.value.trim(); if (!text) return;
     sb.from('order_messages').insert({ order_id: +oid, sender: 'client', sender_email: myEmail, body: text }).then(function(r){
-      if (r && r.error){ var b = document.getElementById("pcm" + oid); if (b) b.innerHTML = '<div class="cm-sys">Не отправилось: ' + ((r.error.message || r.error.code || '') + (String(r.error.message||'').indexOf('relation') >= 0 ? ' — таблица чата не создана: выполни botfold-projects-orders.sql (секция 2b)' : (String(r.error.message||'').indexOf('row-level') >= 0 ? ' — этот заказ не привязан к твоему аккаунту. Напиши Артуру в MAX' : '')) || 'попробуй ещё раз') + '</div>'; return; }
+      if (r && r.error){ var b = document.getElementById("pcm" + oid); if (b) b.innerHTML = '<div class="cm-sys">Не отправилось: ' + ((r.error.message || r.error.code || '') + (String(r.error.message||'').indexOf('relation') >= 0 ? ' — таблица чата не создана: выполни supabase/02-projects-orders.sql (секция «Чат по заказу»)' : (String(r.error.message||'').indexOf('row-level') >= 0 ? ' — этот заказ не привязан к твоему аккаунту. Напиши Артуру в MAX' : '')) || 'попробуй ещё раз') + '</div>'; return; }
       input.value = "";
       loadMsgs(oid);
     });
