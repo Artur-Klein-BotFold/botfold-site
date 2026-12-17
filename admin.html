@@ -605,7 +605,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
   function safeList(boxId, fn){
     try { fn(); } catch(e) {
       var b = $(boxId);
-      if (b) b.innerHTML = "<p class='p err'>Ошибка отрисовки: " + esc((e && e.message) || String(e)) + "</p>";
+      if (b) b.innerHTML = "<p style='font-size:15px;line-height:1.5;color:#ff6b6b;border:1px solid #ff6b6b;border-radius:12px;padding:12px 14px;background:rgba(255,107,107,.08);white-space:pre-wrap'>Ошибка отрисовки: " + esc(String((e && e.message) || e)) + "</p>";
     }
   }
   function safeTable(fn){
@@ -636,6 +636,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       return;
     }
     list.forEach(function(o){
+      try{
       var d = document.createElement("div"); d.className = "ad-item";
       var st = STATUSES.map(function(s){
         return "<option" + (o.status === s ? " selected" : "") + ">" + s + "</option>";
@@ -652,7 +653,16 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         + (o.task ? "<div class='meta'>«" + esc(o.task) + "»</div>" : "")
         + "<div class='acts'><select data-id='" + esc(o.id) + "'>" + st + "</select>" + conf
         + "<button type='button' class='btn ghost' data-del='" + esc(o.id) + "'>Удалить</button></div>";
-      box.appendChild(d);
+        box.appendChild(d);
+      }catch(err){
+        var dd = document.createElement("div"); dd.className = "ad-item";
+        dd.style.cssText = "border:1px solid #ff6b6b;border-radius:12px;padding:12px 14px;background:rgba(255,107,107,.08)";
+        dd.innerHTML = "<div class='ttl' style='color:#ff6b6b'>Ошибка отрисовки этого заказа</div>"
+          + "<div class='meta' style='color:#ff6b6b;white-space:pre-wrap'>" + esc(String((err && err.message) || err))
+          + " · id=" + esc(String((o && o.id) || "?")) + " · kind=" + esc(String((o && o.kind) || "?"))
+          + " · status=" + esc(String((o && o.status) || "?")) + "</div>";
+        box.appendChild(dd);
+      }
     });
   }
   function updateOrdStats(){
