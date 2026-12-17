@@ -389,11 +389,14 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   var sb=null; try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){}
   if(!sb)return;
-  var STEPS=['Ожидает оплаты','Оплачен','В работе','На тесте','Домен зарегистрирован','Готов'];
+  var STEPS=['Ожидает оплаты','Ожидает подтверждения','Оплачен','В работе','На тесте','Домен зарегистрирован','Готов'];
   sb.auth.getSession().then(function(r){
     var s=r&&r.data&&r.data.session;
     if(!s){list.innerHTML='<p class="p">Войди, чтобы видеть статусы заказов.</p>';return;}
     myEmail=(s.user&&s.user.email)||"";
+    loadMy();
+  });
+  function loadMy(){
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(30).then(function(res){
       var rows=(res&&res.data)||[];
       if(!rows.length){list.innerHTML='<div class="ord-empty"><p class="p">Заказов пока нет.</p><p class="ord-eh">Собери проект в конструкторе — статус заказа появится здесь автоматически.</p><a class="btn oeb" href="index.html#order">Собрать проект</a></div>';return;}
@@ -418,7 +421,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
         list.appendChild(d);
       });
     });
-  });
+  }
 
   /* ── ЧАТ С АРТУРОМ ── */
   var myEmail = "";
@@ -457,7 +460,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     var input = document.getElementById("pci" + oid); if (!input) return;
     var text = input.value.trim(); if (!text) return;
     sb.from('order_messages').insert({ order_id: +oid, sender: 'client', sender_email: myEmail, body: text }).then(function(r){
-      if (r && r.error){ var b = document.getElementById("pcm" + oid); if (b) b.innerHTML = '<div class="cm-sys">Не отправилось — попробуй ещё раз.</div>'; return; }
+      if (r && r.error){ var b = document.getElementById("pcm" + oid); if (b) b.innerHTML = '<div class="cm-sys">Не отправилось: ' + ((r.error.message || r.error.code || '') + (String(r.error.message||'').indexOf('relation') >= 0 ? ' — таблица чата не создана: выполни botfold-projects-orders.sql (секция 2b)' : (String(r.error.message||'').indexOf('row-level') >= 0 ? ' — этот заказ не привязан к твоему аккаунту. Напиши Артуру в MAX' : '')) || 'попробуй ещё раз') + '</div>'; return; }
       input.value = "";
       loadMsgs(oid);
     });
@@ -473,6 +476,18 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
       if (item) toggleChat(cb.getAttribute('data-chat'), item);
     }
   });
+
+  /* ── ЖИВОЕ ОБНОВЛЕНИЕ (realtime) ── */
+  var prT = null;
+  if (sb.channel){
+    sb.channel('pr-orders').on('postgres_changes', {event:'*', schema:'public', table:'orders'}, function(){
+      clearTimeout(prT); prT = setTimeout(function(){ loadMy(); }, 400);
+    }).subscribe();
+    sb.channel('pr-msgs').on('postgres_changes', {event:'INSERT', schema:'public', table:'order_messages'}, function(pn){
+      var oid = pn && pn.new && pn.new.order_id;
+      if (oid && document.getElementById('pcm' + oid)) loadMsgs(oid);
+    }).subscribe();
+  }
 })();
 </script>
 <script>
