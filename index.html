@@ -2235,6 +2235,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
         if(res&&res.error){if(window.showToast)showToast('Не удалось сохранить заказ — напиши мне в MAX после оплаты',false);showOk(null);openModal();return;}
         orderId=res.data&&res.data.id?res.data.id:null;
         try{localStorage.setItem('bf_last_order',Date.now())}catch(e){}
+        try{fetch('https://formspree.io/f/xnpvpnke',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Новый заказ BotFold — подтвердите в админке',name:(row.name||'')+(row.phone?' ('+row.phone+')':''),contact:row.email||row.phone||row.contact||'',task:'Заказ #'+(orderId||'?')+' · '+(row.kind==='bot'?'Telegram-бот':'Сайт')+' · '+(row.pkg||'')+' · '+(row.price||'')+' ₽ · '+(row.days||'')+' дн. · опции: '+(row.options||'нет')+(row.urgent?' · СРОЧНО':'')+'\nЗадача: '+(row.task||'')})}).catch(function(){});}catch(e){}
         showOk(res.data);openModal();
       });
     }
@@ -2246,7 +2247,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
       if(okBox&&!okBox.hidden){okBox.innerHTML=okBox.innerHTML.replace('Ожидает оплаты','Ожидает подтверждения — как только деньги придут, я отмечу оплату в админке');}
       if(window.showToast)showToast('Отмечено! Жду перевод — статус обновлю.',true);
     };
-    if(sb&&orderId){sb.from('orders').update({status:'Ожидает подтверждения'}).eq('id',orderId).then(done);}
+    if(sb&&orderId){sb.from('orders').update({status:'Ожидает подтверждения'}).eq('id',orderId).then(function(){done();try{fetch('https://formspree.io/f/xnpvpnke',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'BotFold: клиент оплатил заказ #'+orderId,name:'pmPaid',contact:'',task:'Клиент нажал «Я оплатил» в заказе #'+orderId+'. Подтверди оплату в админке (вкладка «Заказы»).'})}).catch(function(){});}catch(e){}});}
     else done();
   });
 })();

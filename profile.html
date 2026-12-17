@@ -118,6 +118,18 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 @keyframes osPulse{0%,100%{box-shadow:0 0 0 3px rgba(34,229,193,.12)}50%{box-shadow:0 0 0 7px rgba(34,229,193,.05)}}
 .pj-st.urg{background:rgba(224,107,255,.14);color:#e59cff;border-color:rgba(224,107,255,.35)}
 @media (prefers-reduced-motion:reduce){.os.cur i{animation:none}}
+.oj-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.oj-chat{font-size:12.5px;padding:8px 14px;align-self:flex-start;margin-top:0}
+.chatbox{margin-top:6px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
+.chat-msgs{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.cm{max-width:82%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.45}
+.cm b{display:block;font-size:11px;opacity:.65;font-weight:600;margin-bottom:2px}
+.cm-client{align-self:flex-end;background:linear-gradient(120deg,#2aabee,#7c5cff);color:#fff;border-bottom-right-radius:4px}
+.cm-admin{align-self:flex-start;background:#222328;color:#eef1f7;border-bottom-left-radius:4px}
+.cm-sys{align-self:center;font-size:12px;color:#8b93a7}
+.chat-input{display:flex;gap:6px}
+.chat-input input{flex:1;min-width:0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:9px 12px;color:#eef1f7;font:inherit}
+.chat-input input::placeholder{color:#6b7494}
 </style>
 </head>
 <body>
@@ -381,14 +393,17 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
   sb.auth.getSession().then(function(r){
     var s=r&&r.data&&r.data.session;
     if(!s){list.innerHTML='<p class="p">Войди, чтобы видеть статусы заказов.</p>';return;}
+    myEmail=(s.user&&s.user.email)||"";
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(30).then(function(res){
       var rows=(res&&res.data)||[];
       if(!rows.length){list.innerHTML='<div class="ord-empty"><p class="p">Заказов пока нет.</p><p class="ord-eh">Собери проект в конструкторе — статус заказа появится здесь автоматически.</p><a class="btn oeb" href="index.html#order">Собрать проект</a></div>';return;}
       rows.forEach(function(o){
         var d=document.createElement('div'); d.className='ord-item';
         var cur=STEPS.indexOf(o.status||'');
-        if(cur<0)cur=0;
+        var off=o.status==='Отменён';
+        if(cur<0&&!off)cur=0;
         var steps='<div class="ord-steps">'+STEPS.map(function(s,i){
+          if(off)return '<span class="os"><i></i><em>'+s+'</em></span>';
           return '<span class="os'+(i<cur?' done':(i===cur?' cur':''))+'"><i></i><em>'+s+'</em></span>';
         }).join('')+'</div>';
         d.innerHTML='<div class="oj-t">'+esc(o.pkg||'Заказ')
@@ -399,10 +414,64 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
           +(o.options?'<div class="oj-meta">Опции: '+esc(o.options)+'</div>':'')
           +(o.task?'<div class="oj-meta">«'+esc(o.task)+'»</div>':'')
           +steps
-          +(o.status==='Отменён'?'<div class="oj-meta cancel">Заказ отменён — напиши Артуру в MAX, разберётесь.</div>':'')+'<a class="btn ghost oj-max" href="https://max.ru/u/f9LHodD0cOICyKEWoGIQHi2qsvBrmbKU" target="_blank" rel="noopener">Написать по заказу в MAX</a>';
+          +(o.status==='Отменён'?'<div class="oj-meta cancel">Заказ отменён — напиши Артуру в MAX, разберётесь.</div>':'')+'<div class="oj-acts"><button type="button" class="btn ghost oj-chat" data-chat="'+esc(o.id)+'">Чат с Артуром</button><a class="btn ghost oj-max" href="https://max.ru/u/f9LHodD0cOICyKEWoGIQHi2qsvBrmbKU_SlHlQaEXp2v1Xj-FsaOJie0ukg" target="_blank" rel="noopener">Написать по заказу в MAX</a></div>';
         list.appendChild(d);
       });
     });
+  });
+
+  /* ── ЧАТ С АРТУРОМ ── */
+  var myEmail = "";
+  function toggleChat(oid, item){
+    var existing = item.querySelector(".chatbox");
+    if (existing){ existing.remove(); return; }
+    var box = document.createElement("div"); box.className = "chatbox";
+    box.innerHTML = '<div class="chat-msgs" id="pcm' + oid + '"><div class="cm-sys">Загрузка…</div></div>'
+      + '<div class="chat-input"><input type="text" id="pci' + oid + '" placeholder="Напиши Артуру…" maxlength="600">'
+      + '<button type="button" class="btn oj-chat" id="pcs' + oid + '">Отправить</button></div>';
+    item.appendChild(box);
+    loadMsgs(oid);
+    box.querySelector("button").addEventListener("click", function(){ sendMsg(oid); });
+    box.querySelector("input").addEventListener("keydown", function(e){ if (e.key === "Enter") sendMsg(oid); });
+  }
+  function loadMsgs(oid){
+    var box = document.getElementById("pcm" + oid);
+    if (!box) return;
+    box.innerHTML = '<div class="cm-sys">Загрузка…</div>';
+    sb.from('order_messages').select('*').eq('order_id', oid).order('created_at').limit(200).then(function(res){
+      box.innerHTML = "";
+      var rows = (res && res.data) || [];
+      if (res && res.error){ box.innerHTML = '<div class="cm-sys">Не загрузилось: ' + esc(why ? why(res.error) : (res.error && res.error.message) || '') + '</div>'; return; }
+      if (!rows.length){ box.innerHTML = '<div class="cm-sys">Пока сообщений нет — напиши первым.</div>'; return; }
+      rows.forEach(function(m){
+        var div = document.createElement("div");
+        var mine = m.sender === "client";
+        div.className = "cm " + (mine ? "cm-client" : "cm-admin");
+        div.innerHTML = '<b>' + (mine ? "Ты" : "Артур") + '</b> · ' + fmtT(m.created_at) + '<br>' + esc(m.body);
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+  function sendMsg(oid){
+    var input = document.getElementById("pci" + oid); if (!input) return;
+    var text = input.value.trim(); if (!text) return;
+    sb.from('order_messages').insert({ order_id: +oid, sender: 'client', sender_email: myEmail, body: text }).then(function(r){
+      if (r && r.error){ var b = document.getElementById("pcm" + oid); if (b) b.innerHTML = '<div class="cm-sys">Не отправилось — попробуй ещё раз.</div>'; return; }
+      input.value = "";
+      loadMsgs(oid);
+    });
+  }
+  function fmtT(x){
+    var d = new Date(x); if (isNaN(d)) return "";
+    return d.toLocaleDateString('ru-RU', {day:'numeric', month:'short'}) + ', ' + d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+  }
+  list.addEventListener('click', function(e){
+    var cb = e.target.closest('button[data-chat]');
+    if (cb){
+      var item = cb.closest('.ord-item');
+      if (item) toggleChat(cb.getAttribute('data-chat'), item);
+    }
   });
 })();
 </script>
