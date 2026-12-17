@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админка — BotFold</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0817; --panel:rgba(22,17,38,.72); --line:rgba(255,255,255,.09);
+  --txt:#eef1f7; --muted:#a3acc2;
+}
+body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg); color:var(--txt); min-height:100vh; padding:24px; position:relative}
+body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(680px 420px at 18% -8%, rgba(42,171,238,.16), transparent 60%),
+    radial-gradient(760px 520px at 86% 110%, rgba(124,92,255,.18), transparent 62%)}
+.topline{position:fixed; top:0; left:0; right:0; height:4px;
+  background:linear-gradient(90deg,#2aabee,#7c5cff,#e06bff,#2aabee);
+  background-size:300% 100%; animation:flow 8s linear infinite; z-index:3}
+@keyframes flow{0%{background-position:0 0}100%{background-position:300% 0}}
+.wrap{position:relative; z-index:1; max-width:980px; margin:0 auto; padding-top:26px}
+.brand{display:flex; align-items:center; gap:10px; margin-bottom:24px}
+.brand img{width:36px; height:36px; border-radius:10px}
+.brand b{font-family:'Unbounded',sans-serif; font-size:19px}
+.brand b em{font-style:normal; background:linear-gradient(90deg,#2aabee,#7c5cff,#e06bff,#2aabee);
+  background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:flow 8s linear infinite}
+.brand .tag{margin-left:auto; color:var(--muted); font-size:13px}
+.tabs{display:flex; gap:8px; background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:14px; padding:5px; margin-bottom:18px; flex-wrap:wrap}
+.tabs button{flex:1; min-width:110px; border:0; cursor:pointer; font:inherit; font-weight:700; font-size:14px; color:var(--muted);
+  background:transparent; padding:10px 0; border-radius:10px; transition:color .2s, background .25s}
+.tabs button.on{color:#fff; background:linear-gradient(90deg,rgba(42,171,238,.28),rgba(124,92,255,.32));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:24px;
+  backdrop-filter:blur(24px) saturate(1.8); -webkit-backdrop-filter:blur(24px) saturate(1.8);
+  box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.09)}
+.h{font-family:'Unbounded',sans-serif; font-size:19px; margin-bottom:6px}
+.h3{font-size:15.5px; font-weight:800; margin-bottom:8px}
+.p{color:var(--muted); font-size:14px; line-height:1.65}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
+.stat{background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:16px; padding:16px;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.stat:hover{transform:translateY(-4px)}
+.stat .n{font-family:'Unbounded',sans-serif; font-size:26px; font-weight:700; margin-bottom:4px; font-variant-numeric:tabular-nums}
+.stat .t{color:var(--muted); font-size:12.5px}
+table{width:100%; border-collapse:collapse; font-size:13.5px}
+th{color:var(--muted); font-weight:600; text-align:left; padding:8px 10px; border-bottom:1px solid var(--line)}
+td{padding:9px 10px; border-bottom:1px solid rgba(255,255,255,.05); word-break:break-word}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(255,255,255,.04)}
+.scroll{overflow-x:auto}
+.search{width:100%; max-width:320px; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:11px;
+  padding:9px 13px; color:var(--txt); font:inherit; outline:none; margin-bottom:12px}
+.search:focus{border-color:rgba(124,92,255,.6)}
+.badge{display:inline-block; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:700}
+.b-role{background:rgba(146,110,255,.16); color:#c3b1ff; border:1px solid rgba(146,110,255,.4)}
+.b-test{background:rgba(42,171,238,.14); color:#8fd0f5; border:1px solid rgba(42,171,238,.35)}
+.b-sev{background:rgba(255,107,107,.14); color:#ff9b9b; border:1px solid rgba(255,107,107,.35)}
+.rbtn{padding:5px 12px; font-size:11.5px; font-weight:600; border-radius:99px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.03); color:#c9cede; cursor:pointer; transition:.2s; font-family:inherit}
+.rbtn:hover{border-color:rgba(42,171,238,.5); color:#fff}
+.rbtn.danger:hover{border-color:rgba(255,107,107,.6); color:#ff9b9b}
+.b-pub{background:rgba(72,219,142,.15); color:#7ee2a8; border:1px solid rgba(72,219,142,.35)}
+.b-draft{background:rgba(255,255,255,.07); color:var(--muted); border:1px solid var(--line)}
+.f{margin-bottom:12px}
+.f label{display:block; color:var(--muted); font-size:12.5px; margin-bottom:6px; letter-spacing:.03em}
+.f input,.f textarea{width:100%; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:11px;
+  padding:10px 13px; color:var(--txt); font:inherit; outline:none; transition:border-color .2s}
+.f input:focus,.f textarea:focus{border-color:rgba(124,92,255,.6); box-shadow:0 0 0 3px rgba(42,171,238,.16)}
+.f textarea{resize:vertical; min-height:96px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.btn{border:0; background:linear-gradient(135deg,#2aabee,#7c5cff); color:#fff; font:inherit; font-weight:700;
+  font-size:13.5px; padding:10px 18px; border-radius:11px; cursor:pointer;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, filter .25s}
+.btn:hover{filter:brightness(1.12); transform:translateY(-2px); box-shadow:0 10px 26px rgba(42,171,238,.22)}
+.btn:active{transform:scale(.97)}
+.btn.danger{background:linear-gradient(135deg,#ff5a6e,#c4374b)}
+.btn.ghost{background:transparent; border:1px solid var(--line); color:var(--muted)}
+.btn.ghost:hover{color:#fff; border-color:rgba(124,92,255,.5); background:rgba(124,92,255,.08)}
+.btnline{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap}
+.star{cursor:pointer; font-size:22px; color:#5a6072; background:transparent; border:0; padding:0 3px; transition:color .15s, transform .15s}
+.star.on{color:#ffc94d}
+.star:hover{transform:scale(1.15)}
+.ok{color:#7ee2a8}
+.err{color:#ff8d8d}
+.msg{font-size:13.5px; margin-top:10px; min-height:18px}
+.hidden{display:none!important}
+.revcards{display:flex; flex-direction:column; gap:12px}
+.revc{background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+.revc .top{display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap}
+.revc .stars{color:#ffc94d; font-size:14px; letter-spacing:1px}
+.revc .who{font-weight:800}
+.revc .role{color:var(--muted); font-size:12.5px}
+.revc .body{font-size:14px; line-height:1.6; color:#dde3ef}
+.revc .acts{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
+@media (max-width:640px){ .grid2{grid-template-columns:1fr} .card{padding:18px 14px} }
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.anim{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.msg.ok,.msg.err{animation:msgIn .35s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.anim,.msg.ok,.msg.err{animation:none}}
+
+/* проекты и заказы */
+.ad-card{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:14px; margin:12px 0}
+.ad-row{display:grid; gap:6px; margin-bottom:10px}
+.ad-row label{font-size:.85rem; color:#a3acc2}
+.ad-row input,.ad-row select,.ad-row textarea{width:100%; box-sizing:border-box; background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12); border-radius:9px; color:#eef1f7; padding:9px 11px; font:inherit; outline:none}
+.ad-row input:focus,.ad-row select:focus,.ad-row textarea:focus{border-color:rgba(42,171,238,.6); box-shadow:0 0 0 3px rgba(42,171,238,.12)}
+.ad-2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.ad-list{display:grid; gap:10px; margin-top:10px}
+.ad-item{border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:6px;
+  background:rgba(255,255,255,.02); animation:fadeUp .45s cubic-bezier(.22,.9,.3,1) both}
+.ad-item .ttl{font-weight:700; color:#eef1f7}
+.ad-item .meta{font-size:.86rem; color:#a3acc2; word-break:break-word}
+.ad-item .meta a{color:#4cc2ff}
+.ad-item .acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.ad-item select{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:8px; color:#eef1f7; padding:5px 8px; font:inherit}
+.ad-item .btn{padding:7px 14px; font-size:.85rem}
+.badge.st{background:rgba(34,229,193,.12); color:#22e5c1; border-color:rgba(34,229,193,.3)}
+.ord-filters{margin-top:12px}
+.ord-stats{font-size:13px; color:#b8bdd0; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.09); border-radius:11px; padding:10px 14px; margin:10px 0}
+.ord-stats b{color:#fff; font-variant-numeric:tabular-nums}
+.ord-tabs{display:flex; flex-wrap:wrap; gap:7px}
+.ft{border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.03); color:#c9cede; font:inherit; font-size:12.5px; padding:7px 13px; border-radius:99px; cursor:pointer; transition:.2s}
+.ft:hover{border-color:rgba(42,171,238,.5); color:#fff}
+.ft.on{background:linear-gradient(135deg,#2aabee,#7c5cff); border-color:transparent; color:#fff; font-weight:700}
+.ft-search{width:100%; margin-top:10px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); border-radius:11px; padding:10px 14px; color:#fff; font:inherit; font-size:13.5px; outline:none}
+.ft-search:focus{border-color:rgba(42,171,238,.6)}
+.ord-price{color:#eef1f7; font-weight:700}
+.badge.b-wait{background:rgba(255,209,102,.12); color:#ffd166; border-color:rgba(255,209,102,.35)}
+.badge.b-conf{background:rgba(255,138,76,.14); color:#ff9a5c; border-color:rgba(255,138,76,.4)}
+.badge.b-paid{background:rgba(34,229,193,.12); color:#22e5c1; border-color:rgba(34,229,193,.35)}
+.badge.b-work{background:rgba(42,171,238,.14); color:#7cc9ff; border-color:rgba(42,171,238,.35)}
+.badge.b-test{background:rgba(124,92,255,.16); color:#b9a6ff; border-color:rgba(124,92,255,.4)}
+.badge.b-dom{background:rgba(124,201,255,.12); color:#a7d8ff; border-color:rgba(124,201,255,.35)}
+.badge.b-done{background:rgba(34,229,193,.2); color:#7ef7d8; border-color:rgba(34,229,193,.5)}
+.badge.b-cancel{background:rgba(255,92,122,.12); color:#ff5c7a; border-color:rgba(255,92,122,.35)}
+.badge.b-urg{background:rgba(224,107,255,.14); color:#e59cff; border-color:rgba(224,107,255,.35)}
+@media (max-width:640px){.ad-2{grid-template-columns:1fr}}
+select{color-scheme:dark}
+select option,select optgroup{background:#17112b;color:#eef1f7}
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<div class="wrap">
+  <div class="brand">
+    <b>Bot<em>Fold</em></b>
+    <span class="tag" id="whoLine">Админ-панель</span>
+  </div>
+
+  <div class="hidden" id="gate">
+    <div class="card">
+      <h2 class="h">Доступ только для админов</h2>
+      <p class="p">Твой аккаунт есть, но он не в списке админов. Проверь, что твой User UID добавлен в таблицу admins (шаг 5 в botfold-admin-setup.sql). Если добавил недавно — просто перезайди.</p>
+      <div class="btnline">
+        <a class="btn" href="profile.html">В профиль</a>
+        <a class="btn ghost" href="index.html">На сайт</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hidden" id="dash">
+    <div class="tabs">
+      <button type="button" id="tabO" class="on">Обзор</button>
+      <button type="button" id="tabU">Пользователи</button>
+      <button type="button" id="tabR">Отзывы</button>
+      <button type="button" id="tabP">Проекты</button>
+      <button type="button" id="tabD">Заказы</button>
+      <button type="button" id="tabB">Баги</button>
+    </div>
+
+    <section id="scrO">
+      <div class="card">
+        <h2 class="h">Обзор</h2>
+        <p class="p" style="margin-bottom:16px">Живые счётчики из базы. Обновляются при каждом открытии вкладки.</p>
+        <div class="stats">
+          <div class="stat"><div class="n" id="nUsers">—</div><div class="t">аккаунтов всего</div></div>
+          <div class="stat"><div class="n" id="nToday">—</div><div class="t">регистраций за 24 ч</div></div>
+          <div class="stat"><div class="n" id="nReviews">—</div><div class="t">отзывов всего</div></div>
+          <div class="stat"><div class="n" id="nPub">—</div><div class="t">отзывов опубликовано</div></div>
+          <div class="stat"><div class="n" id="nOrders">—</div><div class="t">заказов всего</div></div>
+          <div class="stat"><div class="n" id="nProj">—</div><div class="t">проектов всего</div></div>
+        </div>
+        <p class="p" id="lastSignup" style="margin-top:14px"></p>
+      </div>
+    </section>
+
+    <section id="scrU" class="hidden">
+      <div class="card">
+        <h2 class="h">Пользователи</h2>
+        <input class="search" id="q" placeholder="Поиск по имени или почте…">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Почта</th><th>Имя</th><th>Фамилия</th><th>Телефон</th><th>Зарегистрирован</th><th>Роль</th></tr></thead>
+            <tbody id="usersBody"><tr><td colspan="6" style="color:var(--muted)">Загрузка…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="scrR" class="hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2 class="h">Добавить отзыв</h2>
+        <div class="grid2">
+          <div class="f"><label for="rName">Имя клиента</label><input id="rName" placeholder="Например: Макс"></div>
+          <div class="f"><label for="rRole">Подпись <i>(роль или проект)</i></label><input id="rRole" placeholder="Например: владелец кофейни"></div>
+        </div>
+        <div class="f"><label>Оценка</label><div id="stars"></div></div>
+        <div class="f"><label for="rBody">Текст отзыва</label><textarea id="rBody" placeholder="Что понравилось, как проходила работа…"></textarea></div>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;cursor:pointer">
+          <input type="checkbox" id="rPub" checked style="width:auto"> Опубликовать сразу — отзыв появится на сайте
+        </label>
+        <div class="btnline"><button type="button" class="btn" id="rAdd">Добавить отзыв</button></div>
+      </div>
+      <div class="card">
+        <h2 class="h">Все отзывы</h2>
+        <p class="p" style="margin-bottom:14px">Неопубликованные не видны на сайте. Отзыв можно в любой момент включить или убрать.</p>
+        <div class="revcards" id="revList"><p class="p">Загрузка…</p></div>
+      </div>
+    </section>
+
+    <section id="scrP" class="hidden">
+      <div class="card">
+        <h2 class="h">Проекты клиентов</h2>
+        <div class="ad-row"><label>Почта клиента (как в его аккаунте)</label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
+        <div class="ad-2" style="margin-bottom:10px">
+          <div class="ad-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Название проекта клиента"></div>
+          <div class="ad-row" style="margin:0"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
+        </div>
+        <div class="ad-row"><label>Ссылка на проект</label><input id="pUrl" type="url" placeholder="https://… или t.me/…"></div>
+        <div class="ad-row"><label>Комментарий клиенту</label><input id="pNote" maxlength="160" placeholder="Что готово, что на доработке…"></div>
+        <div class="ad-row"><label>Статус</label><select id="pStatus"><option>В работе</option><option>Готов</option><option>Доработка</option></select></div>
+        <div class="btnline"><button type="button" class="btn" id="pAdd">Добавить проект</button></div>
+        <p class="msg" id="pMsg"></p>
+      </div>
+      <div class="card">
+        <h2 class="h">Все проекты</h2>
+        <div id="projList" class="ad-list"><p class="p">Загрузка…</p></div>
+      </div>
+    </section>
+
+    <section id="scrD" class="hidden">
+      <div class="card">
+        <h2 class="h">Заказы с сайта</h2>
+        <p class="p">Оплаты приходят напрямую на твою карту. Доп. статус «Домен зарегистрирован» — для сайтов с доменами. Лишние или тестовые заявки удаляй кнопкой «Удалить» — восстановить их нельзя. Порядок статусов: оплата → подтверждение → работа → тест → готово.</p>
+        <div class="ord-filters">
+          <div class="ord-stats" id="ordStats">Загрузка…</div>
+          <div class="ord-tabs" id="ordTabs">
+            <button type="button" class="ft on" data-f="all">Все</button>
+            <button type="button" class="ft" data-f="Ожидает оплаты">Ожидают оплаты</button>
+            <button type="button" class="ft" data-f="Ожидает подтверждения">На подтверждении</button>
+            <button type="button" class="ft" data-f="Оплачен">Оплачен</button>
+            <button type="button" class="ft" data-f="В работе">В работе</button>
+            <button type="button" class="ft" data-f="На тесте">На тесте</button>
+            <button type="button" class="ft" data-f="Домен зарегистрирован">Домен</button>
+            <button type="button" class="ft" data-f="Готов">Готов</button>
+            <button type="button" class="ft" data-f="Отменён">Отменён</button>
+          </div>
+          <input type="search" id="ordSearch" class="ft-search" placeholder="Поиск: имя, телефон, почта, опции…">
+        </div>
+        <div id="ordersList" class="ad-list"><p class="p">Загрузка…</p></div>
+      </div>
+    </section>
+
+    <section id="scrB" class="hidden">
+      <div class="card">
+        <h2 class="h">Баг-репорты</h2>
+        <p class="p">Репорты от тестировщиков. Меняешь статус — он сразу виден у них в панели.</p>
+        <div id="bugsList" class="ad-list"><p class="p">Загрузка…</p></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="msg" id="msg" style="margin-top:14px"></p>
+  <div class="btnline" style="margin-top:18px">
+    <a class="btn ghost" href="index.html">Открыть сайт</a>
+    <a class="btn ghost" href="staff.html">Панель тестировщика</a>
+    <a class="btn ghost" href="profile.html">Профиль</a>
+    <button type="button" class="btn ghost" id="out">Выйти</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var gate = $("gate"), dash = $("dash"), whoLine = $("whoLine"), msgEl = $("msg");
+
+  /* ── конфиг ── */
+  if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+    gate.classList.remove("hidden");
+    whoLine.textContent = "нет конфига";
+    return;
+  }
+  var sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+  function setMsg(t, ok){
+    msgEl.textContent = t;
+    msgEl.className = "msg " + (ok ? "ok" : "err");
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmtDate(s){
+    if (!s) return "—";
+    var d = new Date(s);
+    return d.toLocaleDateString("ru-RU", { day:"numeric", month:"short", year:"numeric" })
+      + " " + d.toLocaleTimeString("ru-RU", { hour:"2-digit", minute:"2-digit" });
+  }
+  /* человекочитаемая причина ошибки */
+  function why(e){
+    if (!e) return "неизвестная ошибка";
+    var m = e.message || String(e);
+    if (/row-level security|permission|policy/i.test(m))
+      return m + " — база не даёт читать данные из-за правил RLS.";
+    if (/does not exist|404|Not Found|schema cache/i.test(m))
+      return m + " — таблицы нет в базе. Выполни botfold-projects-orders.sql в SQL Editor.";
+    return m;
+  }
+  /* одноразовая анимация числа — без зацикливания */
+  function setNum(id, val){
+    var el = $(id); if (!el) return;
+    if (val == null) { el.textContent = "—"; return; }
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.textContent = val.toLocaleString("ru-RU"); return;
+    }
+    if (el._raf) cancelAnimationFrame(el._raf);
+    var start = null, d = 800;
+    function step(ts){
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / d);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(val * e).toLocaleString("ru-RU");
+      if (p < 1) el._raf = requestAnimationFrame(step);
+      else { el.textContent = val.toLocaleString("ru-RU"); el._raf = null; }
+    }
+    el._raf = requestAnimationFrame(step);
+  }
+
+  /* ── вкладки: единая логика для всех пяти ── */
+  var TABS = ["O","U","R","P","D","B"];
+  function show(t){
+    TABS.forEach(function(x){
+      $("tab" + x).classList.toggle("on", x === t);
+      $("scr" + x).classList.toggle("hidden", x !== t);
+    });
+    var sec = $("scr" + t);
+    sec.classList.remove("anim"); void sec.offsetWidth; sec.classList.add("anim");
+    if (t === "O") loadStats();
+    if (t === "U") loadUsers();
+    if (t === "R") loadReviews();
+    if (t === "P") loadProjects();
+    if (t === "D") loadOrders();
+    if (t === "B") loadBugs();
+  }
+  TABS.forEach(function(x){
+    $("tab" + x).addEventListener("click", function(){ show(x); });
+  });
+
+  /* ── ОБЗОР ── */
+  function loadStats(){
+    setNum("nUsers", null); setNum("nToday", null); setNum("nReviews", null);
+    setNum("nPub", null); setNum("nOrders", null); setNum("nProj", null);
+    $("lastSignup").textContent = "";
+    var dayAgo = new Date(Date.now() - 86400000).toISOString();
+
+    sb.from("profiles").select("*", { count:"exact", head:true }).then(function(r){
+      if (r.error) return setMsg("Счётчик аккаунтов: " + why(r.error), false);
+      setNum("nUsers", r.count);
+    });
+    sb.from("profiles").select("*", { count:"exact", head:true }).gte("created_at", dayAgo).then(function(r){
+      if (r.error) return; setNum("nToday", r.count);
+    });
+    sb.from("reviews").select("*", { count:"exact", head:true }).then(function(r){
+      if (r.error) return; setNum("nReviews", r.count);
+    });
+    sb.from("reviews").select("*", { count:"exact", head:true }).eq("published", true).then(function(r){
+      if (r.error) return; setNum("nPub", r.count);
+    });
+    sb.from("orders").select("*", { count:"exact", head:true }).then(function(r){
+      if (r.error) return; setNum("nOrders", r.count);
+    });
+    sb.from("projects").select("*", { count:"exact", head:true }).then(function(r){
+      if (r.error) return; setNum("nProj", r.count);
+    });
+    sb.from("profiles").select("email, first_name, created_at").order("created_at", { ascending:false }).limit(1).then(function(r){
+      if (r.error || !r.data || !r.data[0]) return;
+      var row = r.data[0];
+      $("lastSignup").textContent = "Последняя регистрация: " + (row.first_name || "без имени")
+        + " (" + (row.email || "—") + "), " + fmtDate(row.created_at) + ".";
+    });
+  }
+
+  /* ── ПОЛЬЗОВАТЕЛИ ── */
+  var users = [];
+  function renderUsers(){
+    var q = $("q").value.trim().toLowerCase();
+    var rows = users.filter(function(u){
+      var hay = [u.email, u.first_name, u.last_name, u.phone].join(" ").toLowerCase();
+      return !q || hay.indexOf(q) !== -1;
+    });
+    var body = $("usersBody");
+    body.innerHTML = "";
+    if (!rows.length){
+      body.innerHTML = "<tr><td colspan='6' style='color:var(--muted)'>Ничего не нашлось.</td></tr>";
+      return;
+    }
+    rows.forEach(function(u){
+      var tr = document.createElement("tr");
+      var av = u.avatar_url ? "<img src='" + esc(u.avatar_url) + "' alt='' style='width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px'>" : "";
+      tr.innerHTML = "<td>" + av + esc(u.email || "—") + "</td>"
+        + "<td>" + esc(u.first_name || "—") + "</td>"
+        + "<td>" + esc(u.last_name || "—") + "</td>"
+        + "<td>" + esc(u.phone || "—") + "</td>"
+        + "<td>" + esc(fmtDate(u.created_at)) + "</td>"
+        + "<td>" + roleCell(u) + "</td>";
+      body.appendChild(tr);
+    });
+  }
+  function loadUsers(){
+    $("usersBody").innerHTML = "<tr><td colspan='6' style='color:var(--muted)'>Загрузка…</td></tr>";
+    sb.from("profiles").select("*").order("created_at", { ascending:false }).limit(500).then(function(r){
+      if (r.error){
+        $("usersBody").innerHTML = "<tr><td colspan='5' class='err'>Не загрузилось: " + esc(why(r.error)) + "</td></tr>";
+        return;
+      }
+      users = r.data || [];
+      sb.from("admins").select("user_id,role").then(function(ar){
+        rolesMap = {};
+        (ar.data || []).forEach(function(a){ rolesMap[a.user_id] = a.role; });
+        safeTable(renderUsers);
+      });
+    });
+  }
+  $("q").addEventListener("input", function(){ safeTable(renderUsers); });
+
+  /* ── ОТЗЫВЫ ── */
+  var reviews = [], starsVal = 5;
+  function renderStarsPick(){
+    var box = $("stars"); box.innerHTML = "";
+    for (var i = 1; i <= 5; i++){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "star" + (i <= starsVal ? " on" : "");
+      b.textContent = "★"; b.setAttribute("aria-label", i + " из 5");
+      (function(v){ b.addEventListener("click", function(){ starsVal = v; renderStarsPick(); }); })(i);
+      box.appendChild(b);
+    }
+  }
+  renderStarsPick();
+  function starStr(n){ return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
+  function renderReviews(){
+    var list = $("revList"); list.innerHTML = "";
+    if (!reviews.length){
+      list.innerHTML = "<p class='p'>Отзывов пока нет — добавь первый через форму выше.</p>";
+      return;
+    }
+    reviews.forEach(function(r){
+      var card = document.createElement("div"); card.className = "revc";
+      var top = document.createElement("div"); top.className = "top";
+      top.innerHTML = "<span class='who'>" + esc(r.author_name) + "</span>"
+        + "<span class='role'>" + esc(r.author_role || "") + "</span>"
+        + "<span class='stars'>" + starStr(r.stars) + "</span>"
+        + "<span class='badge " + (r.published ? "b-pub" : "b-draft") + "'>"
+        + (r.published ? "на сайте" : "черновик") + "</span>";
+      var body = document.createElement("div"); body.className = "body"; body.textContent = r.body || "";
+      var acts = document.createElement("div"); acts.className = "acts";
+      var bPub = document.createElement("button"); bPub.type = "button";
+      bPub.className = "btn" + (r.published ? " ghost" : "");
+      bPub.textContent = r.published ? "Скрыть с сайта" : "Опубликовать";
+      bPub.addEventListener("click", function(){ togglePub(r, !r.published); });
+      var bDel = document.createElement("button"); bDel.type = "button";
+      bDel.className = "btn danger"; bDel.textContent = "Удалить";
+      bDel.addEventListener("click", function(){ delReview(r); });
+      acts.appendChild(bPub); acts.appendChild(bDel);
+      card.appendChild(top); card.appendChild(body); card.appendChild(acts);
+      list.appendChild(card);
+    });
+  }
+  function loadReviews(){
+    $("revList").innerHTML = "<p class='p'>Загрузка…</p>";
+    sb.from("reviews").select("*").order("created_at", { ascending:false }).limit(200).then(function(r){
+      if (r.error){
+        $("revList").innerHTML = "<p class='p err'>Не загрузилось: " + esc(why(r.error)) + "</p>";
+        return;
+      }
+      reviews = r.data || [];
+      safeList("revList", renderReviews);
+    });
+  }
+  function togglePub(r, val){
+    setMsg("Сохраняем…", true);
+    sb.from("reviews").update({ published: val }).eq("id", r.id).then(function(res){
+      if (res.error) { setMsg("Не сохранилось: " + why(res.error), false); return; }
+      loadReviews(); setMsg(val ? "Отзыв опубликован — он уже на сайте." : "Отзыв скрыт с сайта.", true);
+    });
+  }
+  function delReview(r){
+    if (!confirm("Удалить отзыв от «" + r.author_name + "» безвозвратно?")) return;
+    setMsg("Удаляем…", true);
+    sb.from("reviews").delete().eq("id", r.id).then(function(res){
+      if (res.error) { setMsg("Не удалилось: " + why(res.error), false); return; }
+      loadReviews(); setMsg("Отзыв удалён.", true);
+    });
+  }
+  $("rAdd").addEventListener("click", function(){
+    var name = $("rName").value.trim(), body = $("rBody").value.trim();
+    if (name.length < 2) { setMsg("Имя клиента — минимум 2 символа.", false); return; }
+    if (body.length < 5) { setMsg("Текст отзыва слишком короткий.", false); return; }
+    setMsg("Добавляем…", true);
+    sb.from("reviews").insert({
+      author_name: name, author_role: $("rRole").value.trim(), stars: starsVal,
+      body: body, published: $("rPub").checked
+    }).then(function(res){
+      if (res.error) { setMsg("Не добавилось: " + why(res.error), false); return; }
+      $("rName").value = ""; $("rRole").value = ""; $("rBody").value = "";
+      starsVal = 5; renderStarsPick();
+      loadReviews(); setMsg($("rPub").checked ? "Отзыв добавлен и опубликован." : "Отзыв добавлен как черновик.", true);
+    });
+  });
+
+  /* ── ПРОЕКТЫ ── */
+  var projects = [];
+  function renderProj(){
+    var box = $("projList"); box.innerHTML = "";
+    if (!projects.length){
+      box.innerHTML = "<p class='p'>Пока нет проектов. Добавь первый по форме выше.</p>";
+      return;
+    }
+    projects.forEach(function(p){
+      var d = document.createElement("div"); d.className = "ad-item";
+      var st = ["В работе","Готов","Доработка"].map(function(s){
+        return "<option" + (p.status === s ? " selected" : "") + ">" + s + "</option>";
+      }).join("");
+      d.innerHTML = "<div class='ttl'>" + esc(p.title)
+        + "<span class='badge'>" + (p.kind === "site" ? "Сайт" : "Бот") + "</span></div>"
+        + "<div class='meta'>" + esc(p.owner_email) + " · " + fmtDate(p.created_at) + "</div>"
+        + (p.url ? "<div class='meta'><a href='" + esc(p.url) + "' target='_blank' rel='noopener'>Открыть проект ↗</a></div>" : "")
+        + (p.note ? "<div class='meta'>" + esc(p.note) + "</div>" : "")
+        + "<div class='acts'><select data-id='" + esc(p.id) + "'>" + st + "</select>"
+        + "<button type='button' class='btn ghost' data-del='" + esc(p.id) + "'>Удалить</button></div>";
+      box.appendChild(d);
+    });
+  }
+  function loadProjects(){
+    $("projList").innerHTML = "<p class='p'>Загрузка…</p>";
+    sb.from("projects").select("*").order("created_at", { ascending:false }).limit(200).then(function(r){
+      if (r.error){
+        $("projList").innerHTML = "<p class='p err'>Не загрузилось: " + esc(why(r.error)) + "</p>";
+        return;
+      }
+      projects = r.data || [];
+      safeList("projList", renderProj);
+    });
+  }
+  $("projList").addEventListener("change", function(e){
+    var s = e.target; if (s.tagName !== "SELECT") return;
+    sb.from("projects").update({ status: s.value }).eq("id", s.getAttribute("data-id")).then(function(r){
+      if (r.error) { setMsg("Статус не сохранился: " + why(r.error), false); return; }
+      loadProjects();
+    });
+  });
+  $("projList").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-del]"); if (!b) return;
+    if (!confirm("Удалить этот проект безвозвратно?")) return;
+    sb.from("projects").delete().eq("id", b.getAttribute("data-del")).then(function(r){
+      if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
+      loadProjects();
+    });
+  });
+  $("pAdd").addEventListener("click", function(){
+    var email = $("pEmail").value.trim(), title = $("pTitle").value.trim();
+    if (!email || !title) { setMsg("Укажи почту клиента и название проекта.", false); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg("Почта клиента выглядит некорректно — проверь её.", false); return; }
+    setMsg("Сохраняем…", true);
+    sb.from("projects").insert({
+      owner_email: email, title: title, kind: $("pKind").value,
+      url: $("pUrl").value.trim(), note: $("pNote").value.trim(), status: $("pStatus").value
+    }).then(function(r){
+      if (r.error) { setMsg("Не сохранилось: " + why(r.error), false); return; }
+      $("pEmail").value = ""; $("pTitle").value = ""; $("pUrl").value = ""; $("pNote").value = "";
+      loadProjects(); setMsg("Проект добавлен — клиент увидит его в профиле.", true);
+    });
+  });
+
+  /* ── ЗАКАЗЫ ── */
+  var orders = [], ordFilter = "all", ordQuery = "";
+  var STATUSES = ["Ожидает оплаты","Ожидает подтверждения","Оплачен","В работе","На тесте","Домен зарегистрирован","Готов","Отменён"];
+  function stCls(s){
+    return {"Ожидает оплаты":"b-wait","Ожидает подтверждения":"b-conf","Оплачен":"b-paid","В работе":"b-work",
+      "На тесте":"b-test","Домен зарегистрирован":"b-dom","Готов":"b-done","Отменён":"b-cancel"}[s] || "b-wait";
+  }
+  function kindLbl(k){ return k === "site" ? "Сайт" : (k === "bot" ? "Бот" : (k === "full" ? "Под ключ" : (k || "Заказ"))); }
+  function fmtRub(n){ return (n || 0).toLocaleString("ru-RU") + " \u20BD"; }
+  function safeList(boxId, fn){
+    try { fn(); } catch(e) {
+      var b = $(boxId);
+      if (b) b.innerHTML = "<p class='p err'>Ошибка отрисовки: " + esc((e && e.message) || String(e)) + "</p>";
+    }
+  }
+  function safeTable(fn){
+    try { fn(); } catch(e) {
+      var b = $("usersBody");
+      if (b) b.innerHTML = "<tr><td colspan='6' class='err'>Ошибка отрисовки: " + esc((e && e.message) || String(e)) + "</td></tr>";
+    }
+  }
+
+  function renderOrders(){
+    var box = $("ordersList"); box.innerHTML = "";
+    if (!orders.length){
+      box.innerHTML = "<p class='p'>Заказов пока нет. Как только кто-то оформит заказ в конструкторе — он появится здесь.</p>";
+      updateOrdStats();
+      return;
+    }
+    var list = orders.filter(function(o){
+      if (ordFilter !== "all" && o.status !== ordFilter) return false;
+      if (ordQuery){
+        var hay = ((o.name||"") + " " + (o.phone||"") + " " + (o.email||"") + " " + (o.task||"") + " " + (o.options||"")).toLowerCase();
+        if (hay.indexOf(ordQuery) < 0) return false;
+      }
+      return true;
+    });
+    updateOrdStats();
+    if (!list.length){
+      box.innerHTML = "<p class='p'>Ничего не найдено — попробуй другой статус или очисти поиск.</p>";
+      return;
+    }
+    list.forEach(function(o){
+      var d = document.createElement("div"); d.className = "ad-item";
+      var st = STATUSES.map(function(s){
+        return "<option" + (o.status === s ? " selected" : "") + ">" + s + "</option>";
+      }).join("");
+      var conf = (o.status === "Ожидает подтверждения")
+        ? "<button type='button' class='btn' data-paid='" + esc(o.id) + "'>Подтвердить оплату</button>" : "";
+      d.innerHTML = "<div class='ttl'>" + esc(kindLbl(o.kind) || o.pkg || "Заказ")
+        + "<span class='badge " + stCls(o.status) + "'>" + esc(o.status || "") + "</span>"
+        + (o.urgent ? "<span class='badge b-urg'>Срочно</span>" : "") + "</div>"
+        + (o.price ? "<div class='meta ord-price'>" + fmtRub(o.price) + " · срок " + esc(String(o.days || "")) + " дн.</div>" : "")
+        + "<div class='meta'>" + esc(o.name||"") + (o.phone ? " · " + esc(o.phone) : "")
+        + (o.email ? " · " + esc(o.email) : "") + " · " + fmtDate(o.created_at) + "</div>"
+        + (o.options ? "<div class='meta'>Опции: " + esc(o.options) + "</div>" : "")
+        + (o.task ? "<div class='meta'>«" + esc(o.task) + "»</div>" : "")
+        + "<div class='acts'><select data-id='" + esc(o.id) + "'>" + st + "</select>" + conf
+        + "<button type='button' class='btn ghost' data-del='" + esc(o.id) + "'>Удалить</button></div>";
+      box.appendChild(d);
+    });
+  }
+  function updateOrdStats(){
+    var el = $("ordStats"); if (!el) return;
+    if (orders.errorShown) return;
+    var paid = ["Оплачен","В работе","На тесте","Домен зарегистрирован","Готов"], sum = 0, n = 0;
+    orders.forEach(function(o){ if (paid.indexOf(o.status) >= 0){ sum += +o.price || 0; n++; } });
+    el.innerHTML = "Всего заказов (за всё время): <b>" + orders.length + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
+  }
+  function loadOrders(){
+    $("ordersList").innerHTML = "<p class='p'>Загрузка…</p>";
+    sb.from("orders").select("*").order("created_at", { ascending:false }).limit(200).then(function(r){
+      if (r.error){
+        orders = [];
+        $("ordersList").innerHTML = "<p class='p err'>Не загрузилось: " + esc(why(r.error)) + "</p>";
+        $("ordStats").textContent = "Статистика недоступна: см. ошибку выше.";
+        return;
+      }
+      orders = r.data || [];
+      safeList("ordersList", renderOrders);
+    });
+  }
+  $("ordersList").addEventListener("change", function(e){
+    var s = e.target; if (s.tagName !== "SELECT") return;
+    sb.from("orders").update({ status: s.value }).eq("id", s.getAttribute("data-id")).then(function(){ loadOrders(); });
+  });
+  $("ordersList").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-paid]");
+    if (b){
+      sb.from("orders").update({ status: "Оплачен" }).eq("id", b.getAttribute("data-paid")).then(function(){ loadOrders(); });
+      return;
+    }
+    var dl = e.target.closest("button[data-del]");
+    if (dl){
+      if (!confirm("Удалить эту заявку безвозвратно?")) return;
+      sb.from("orders").delete().eq("id", dl.getAttribute("data-del")).then(function(r){
+        if (r.error) { setMsg("Не удалилось: " + why(r.error), false); return; }
+        loadOrders();
+      });
+    }
+  });
+  $("ordTabs").addEventListener("click", function(e){
+    var b = e.target.closest(".ft"); if (!b) return;
+    document.querySelectorAll("#ordTabs .ft").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    ordFilter = b.getAttribute("data-f");
+     safeList("ordersList", renderOrders);
+  });
+  $("ordSearch").addEventListener("input", function(){
+    ordQuery = $("ordSearch").value.trim().toLowerCase();
+    safeList("ordersList", renderOrders);
+  });
+
+  /* ── РОЛИ И БАГ-РЕПОРТЫ ── */
+  var rolesMap = {}, curUid = null;
+
+  function roleCell(u){
+    var r = rolesMap[u.id];
+    if (r === "admin") return "<span class='badge b-role'>админ</span>";
+    if (r === "tester") return "<span class='badge b-test'>тестировщик</span>"
+      + "<div style='margin-top:6px'><button type='button' class='rbtn danger' data-untester='" + u.id + "'>Снять роль</button></div>";
+    return "<button type='button' class='rbtn' data-settester='" + u.id + "'>Сделать тестировщиком</button>";
+  }
+  $("usersBody").addEventListener("click", function(e){
+    var grant = e.target.closest("button[data-settester]");
+    if (grant){
+      setMsg("Выдаём роль…", true);
+      sb.from("admins").insert({ user_id: grant.getAttribute("data-settester"), role: "tester" }).then(function(r){
+        if (r.error) { setMsg("Не получилось: " + why(r.error), false); return; }
+        setMsg("Роль тестировщика выдана — человек получит доступ к staff.html.", true);
+        loadUsers();
+      });
+      return;
+    }
+    var rev = e.target.closest("button[data-untester]");
+    if (rev){
+      setMsg("Снимаем роль…", true);
+      sb.from("admins").delete().eq("user_id", rev.getAttribute("data-untester")).eq("role", "tester").then(function(r){
+        if (r.error) { setMsg("Не получилось: " + why(r.error), false); return; }
+        setMsg("Роль снята — доступ к панели тестировщика закрыт.", true);
+        loadUsers();
+      });
+    }
+  });
+
+  var BUG_STATUSES = ["Новый", "В работе", "Исправлен", "Отклонён"];
+  var bugs = [];
+  function sevBadge(s){
+    if (s === "Критично") return "<span class='badge b-sev'>критично</span>";
+    if (s === "Серьёзно") return "<span class='badge b-urg'>серьёзно</span>";
+    return "<span class='badge b-draft'>мелочь</span>";
+  }
+  function renderBugs(){
+    var box = $("bugsList"); box.innerHTML = "";
+    if (!bugs.length){
+      box.innerHTML = "<p class='p'>Баг-репортов пока нет. Как только тестировщик что-то найдёт — репорт появится здесь.</p>";
+      return;
+    }
+    bugs.forEach(function(b){
+      var d = document.createElement("div"); d.className = "ad-item";
+      var opts = BUG_STATUSES.map(function(s){ return "<option" + (b.status === s ? " selected" : "") + ">" + s + "</option>"; }).join("");
+      d.innerHTML = "<div class='ttl'>" + esc(b.title || "Без названия") + " " + sevBadge(b.severity) + "</div>"
+        + (b.page ? "<div class='meta'>Страница: " + esc(b.page) + "</div>" : "")
+        + (b.steps ? "<div class='meta' style='white-space:pre-wrap'>" + esc(b.steps) + "</div>" : "")
+        + "<div class='meta'>" + esc(b.email || "") + " · " + fmtDate(b.created_at) + "</div>"
+        + "<div class='acts'><select class='sel' data-bstatus='" + b.id + "'>" + opts + "</select></div>";
+      box.appendChild(d);
+    });
+  }
+  function loadBugs(){
+    $("bugsList").innerHTML = "<p class='p'>Загрузка…</p>";
+    sb.from("bugs").select("*").order("created_at", { ascending:false }).limit(200).then(function(r){
+      if (r.error){
+        $("bugsList").innerHTML = "<p class='p err'>Не загрузилось: " + esc(why(r.error)) + "</p>";
+        return;
+      }
+      bugs = r.data || [];
+      safeList("bugsList", renderBugs);
+    });
+  }
+  $("bugsList").addEventListener("change", function(e){
+    var s = e.target; if (s.tagName !== "SELECT") return;
+    sb.from("bugs").update({ status: s.value }).eq("id", s.getAttribute("data-bstatus")).then(function(r){
+      if (r.error) { setMsg("Не сохранилось: " + why(r.error), false); return; }
+      setMsg("Статус бага обновлён.", true);
+    });
+  });
+
+  /* ── выход и вход ── */
+  $("out").addEventListener("click", function(){
+    sb.auth.signOut().then(function(){ window.location.replace("auth.html"); });
+  });
+
+  sb.auth.getSession().then(function(r){
+    var s = r && r.data && r.data.session;
+    if (!s) { window.location.replace("auth.html"); return; }
+    var u = s.user || {};
+    curUid = u.id;
+    sb.from("admins").select("*").eq("user_id", u.id).then(function(res){
+      var isAdm = res && res.data && res.data.length > 0;
+      if (!isAdm) { gate.classList.remove("hidden"); return; }
+      whoLine.textContent = "Админ-панель · " + (u.email || "");
+      dash.classList.remove("hidden");
+      show("O");
+    });
+  });
+})();
+</script>
+</body>
+</html>
