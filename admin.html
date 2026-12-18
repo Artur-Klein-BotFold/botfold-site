@@ -198,6 +198,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
           <div class="stat"><div class="n" id="nProj">—</div><div class="t">проектов всего</div></div>
         </div>
         <p class="p" id="lastSignup" style="margin-top:14px"></p>
+        <p class="p" style="margin-top:10px"><button type="button" class="btn ghost" id="goOrders">Открыть список заказов →</button></p>
       </div>
     </section>
 
@@ -366,10 +367,12 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     if (t === "P") loadProjects();
     if (t === "D") loadOrders();
     if (t === "B") loadBugs();
+    try { localStorage.setItem("bf_admin_tab", t); } catch(e){}
   }
   TABS.forEach(function(x){
     $("tab" + x).addEventListener("click", function(){ show(x); });
   });
+  $("goOrders").addEventListener("click", function(){ show("D"); });
 
   /* ── ОБЗОР ── */
   function loadStats(){
@@ -903,7 +906,10 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       if (!isAdm) { gate.classList.remove("hidden"); return; }
       whoLine.textContent = "Админ-панель · " + (u.email || "");
       dash.classList.remove("hidden");
-      show("O");
+      // После перезагрузки/повторного входа возвращаемся туда, где был — обычно на «Заказы»
+      var startTab = "O";
+      try { var saved = localStorage.getItem("bf_admin_tab"); if (TABS.indexOf(saved) >= 0) startTab = saved; } catch(e){}
+      show(startTab);
     });
   });
   /* ── ЖИВОЕ ОБНОВЛЕНИЕ (realtime) ── */
