@@ -189,10 +189,32 @@ do $$ begin
   alter publication supabase_realtime add table public.admins;
 exception when duplicate_object then null; end $$;
 
+-- ── 4.1 Права на таблицы ───────────────────────────────────────
+-- Без GRANT даже корректные RLS-политики дают «permission denied for table».
+-- Именно из-за отсутствия этих строк чат не работал ни у клиента, ни у админа.
+grant select on public.projects to anon;
+grant select, insert, update, delete on public.projects to authenticated;
+grant select, insert on public.orders to anon;
+grant select, insert, update, delete on public.orders to authenticated;
+grant select, insert, update, delete on public.order_messages to authenticated;
+grant select on public.reviews to anon;
+grant select, insert, update, delete on public.reviews to authenticated;
+
 -- ── 5. Проверка ────────────────────────────────────────────────
 select tablename, policyname
 from pg_policies
 where schemaname = 'public'
   and tablename in ('orders', 'projects', 'order_messages')
 order by tablename, policyname;
+
+-- Права authenticated (должны быть 'yes' для select/insert/update/delete):
+select tablename,
+       has_table_privilege('authenticated', 'public.' || tablename, 'SELECT') as sel,
+       has_table_privilege('authenticated', 'public.' || tablename, 'INSERT') as ins,
+       has_table_privilege('authenticated', 'public.' || tablename, 'UPDATE') as upd,
+       has_table_privilege('authenticated', 'public.' || tablename, 'DELETE') as del
+from pg_tables
+where schemaname = 'public'
+  and tablename in ('orders', 'projects', 'order_messages', 'reviews')
+order by tablename;
 -- =============================================================

@@ -145,15 +145,6 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 @media (max-width:640px){.form-2{grid-template-columns:1fr}}
 select{color-scheme:dark}
 select option,select optgroup{background:#17112b;color:#eef1f7}
-.chatbox{margin-top:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
-.chat-msgs{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
-.cm{max-width:82%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.45}
-.cm b{display:block;font-size:11px;opacity:.65;font-weight:600;margin-bottom:2px}
-.cm-admin{align-self:flex-end;background:linear-gradient(135deg,#8b7cf6,#6757e6);color:#fff;border-bottom-right-radius:4px}
-.cm-client{align-self:flex-start;background:#222328;color:#eef1f7;border-bottom-left-radius:4px}
-.cm-sys{align-self:center;font-size:12px;color:#8b93a7}
-.chat-input{display:flex;gap:6px}
-.chat-input input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -294,6 +285,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.SUPABASE_URL="https://zvppibyqvxmitnvjtyzv.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_AI32-Mq3VHRhk-oQKPSC9w_ji_Rl6oS";</script>
+<script src="chat-widget.js"></script>
 <script>
 (function(){
   "use strict";
@@ -662,6 +654,8 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       var conf = (curStatus === "Ожидает подтверждения" || curStatus === "Ожидает оплаты")
         ? "<button type='button' class='btn' data-paid='" + esc(String(o.id||"")) + "'>Подтвердить оплату</button>" : "";
       var title = kindLbl(o.kind) || o.pkg || "Заказ";
+      d.setAttribute("data-client", String(o.name || "Клиент"));
+      d.setAttribute("data-otitle", String(title));
       var phone = o.phone || o.contact || "";
       d.innerHTML = "<div class='ttl'>" + esc(title)
         + " <span class='badge " + stCls(curStatus) + "'>" + esc(curStatus) + "</span>"
@@ -674,7 +668,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         + (o.options ? "<div class='meta'><b>Опции:</b> " + esc(o.options) + "</div>" : "")
         + (o.task ? "<div class='meta'><b>Задача:</b> «" + esc(o.task) + "»</div>" : "")
         + "<div class='acts'><select data-id='" + esc(String(o.id||"")) + "'>" + st + "</select>" + conf
-        + "<button type='button' class='btn ghost' data-chat='" + esc(String(o.id||"")) + "'>Чат</button>"
+        + "<button type='button' class='btn ghost' data-chat='" + esc(String(o.id||"")) + "'>Открыть чат</button>"
         + "<button type='button' class='btn ghost' data-del='" + esc(String(o.id||"")) + "'>Удалить</button></div>";
         box.appendChild(d);
       }catch(err){
@@ -747,46 +741,8 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       console.error("orders load exception", e);
     });
   }
-  /* ── ЧАТ ПО ЗАКАЗУ ── */
+  /* ── ЧАТ ПО ЗАКАЗУ: отдельное окно (chat-widget.js) ── */
   var myEmail = "";
-  function toggleChat(oid, item){
-    var existing = item.querySelector(".chatbox");
-    if (existing){ existing.remove(); return; }
-    var box = document.createElement("div"); box.className = "chatbox";
-    box.innerHTML = "<div class='chat-msgs' id='cm" + oid + "'><div class='cm-sys'>Загрузка…</div></div>"
-      + "<div class='chat-input'><input type='text' id='ci" + oid + "' placeholder='Сообщение заказчику…' maxlength='600'>"
-      + "<button type='button' class='btn' id='cs" + oid + "'>Отправить</button></div>";
-    item.appendChild(box);
-    loadMsgs(oid);
-    box.querySelector("button").addEventListener("click", function(){ sendMsg(oid); });
-    box.querySelector("input").addEventListener("keydown", function(e){ if (e.key === "Enter") sendMsg(oid); });
-  }
-  function loadMsgs(oid){
-    var list = $("cm" + oid); if (!list) return;
-    list.innerHTML = "<div class='cm-sys'>Загрузка…</div>";
-    sb.from("order_messages").select("*").eq("order_id", oid).order("created_at").limit(200).then(function(r){
-      list.innerHTML = "";
-      if (r.error){ list.innerHTML = "<div class='cm-sys'>Не загрузилось: " + esc(why(r.error)) + "</div>"; return; }
-      var rows = r.data || [];
-      if (!rows.length){ list.innerHTML = "<div class='cm-sys'>Сообщений пока нет — напиши первым.</div>"; return; }
-      rows.forEach(function(m){
-        var div = document.createElement("div");
-        div.className = "cm " + (m.sender === "admin" ? "cm-admin" : "cm-client");
-        div.innerHTML = "<b>" + (m.sender === "admin" ? "Ты" : "Заказчик") + "</b> · " + fmtDate(m.created_at) + "<br>" + esc(m.body);
-        list.appendChild(div);
-      });
-      list.scrollTop = list.scrollHeight;
-    });
-  }
-  function sendMsg(oid){
-    var input = $("ci" + oid); if (!input) return;
-    var text = input.value.trim(); if (!text) return;
-    sb.from("order_messages").insert({ order_id: +oid, sender: "admin", sender_email: myEmail, body: text }).then(function(r){
-      if (r.error){ setMsg("Сообщение не ушло: " + why(r.error), false); return; }
-      input.value = "";
-      loadMsgs(oid);
-    });
-  }
   $("ordersList").addEventListener("change", function(e){
     var s = e.target; if (s.tagName !== "SELECT") return;
     sb.from("orders").update({ status: s.value }).eq("id", s.getAttribute("data-id")).then(function(){ loadOrders(); });
@@ -795,7 +751,15 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     var cb = e.target.closest("button[data-chat]");
     if (cb){
       var item = cb.closest(".ord-card");
-      if (item) toggleChat(cb.getAttribute("data-chat"), item);
+      var oid = cb.getAttribute("data-chat");
+      var client = item ? (item.getAttribute("data-client") || "Клиент") : "Клиент";
+      var otitle = item ? (item.getAttribute("data-otitle") || "Заказ") : "Заказ";
+      if (window.BFChat) BFChat.open({
+        sb: sb, orderId: oid, role: "admin", myEmail: myEmail,
+        title: "Заказ #" + oid + " · " + otitle,
+        subtitle: client + " · переписка с заказчиком",
+        initial: client.charAt(0)
+      });
       return;
     }
     var b = e.target.closest("button[data-paid]");
@@ -932,11 +896,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         if (t === "U") loadUsers();
         if (t === "R") loadReviews();
         if (t === "P") loadProjects();
-        if (t === "D"){
-          loadOrders();
-          var openBox = document.querySelector(".chatbox input");
-          if (openBox) loadMsgs(openBox.id.slice(2));
-        }
+        if (t === "D") loadOrders();
         if (t === "B") loadBugs();
         setMsg("Поступили новые данные — список обновлён автоматически.", true);
       }, 400);
