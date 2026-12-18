@@ -63,6 +63,12 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 .fld input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;
   padding:11px 13px;color:var(--txt);font:inherit;outline:none;transition:border-color .2s}
 .fld input:focus{border-color:rgba(124,92,255,.6)}
+.fld textarea{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;
+  padding:11px 13px;color:var(--txt);font:inherit;outline:none;min-height:96px;resize:vertical}
+.fld textarea:focus{border-color:rgba(124,92,255,.6)}
+.star-pick{display:flex;gap:4px;margin-top:4px}
+.star-pick button{border:0;background:none;color:#ffc94d;font-size:26px;line-height:1;cursor:pointer;padding:0 2px;opacity:.35}
+.star-pick button.on{opacity:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btnline{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .go{border:0;background:linear-gradient(135deg,#2aabee,#7c5cff);color:#fff;font:inherit;font-weight:700;
@@ -79,7 +85,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 @keyframes msgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .p.ok,.p.err{animation:msgIn .35s cubic-bezier(.2,.8,.2,1) both}
 .fld input{transition:border-color .25s,box-shadow .25s}
-.fld input:focus{outline:none;box-shadow:0 0 0 3px rgba(42,171,238,.16)!important;border-color:rgba(42,171,238,.65)!important}
+.fld input:focus,.fld textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(42,171,238,.16)!important;border-color:rgba(42,171,238,.65)!important}
 .go{transition:filter .2s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .go:hover{filter:brightness(1.14);transform:translateY(-2px);box-shadow:0 12px 30px rgba(42,171,238,.28)}
 .go:active{transform:scale(.96)}
@@ -181,6 +187,16 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
       <h3 style="margin:0 0 6px">Мои проекты</h3>
       <p class="p" style="margin-top:4px">Здесь будут появляться твои заказанные боты и сайты — Артур добавляет их по ходу работы.</p>
       <div id="projList" class="proj-list"></div>
+    </div>
+    <div class="card hidden" id="reviewCard">
+      <h3 style="margin:0 0 6px">Оставить отзыв</h3>
+      <p class="p" style="margin-top:4px">Отзыв попадёт Артуру на проверку и появится на сайте только после публикации.</p>
+      <div class="fld"><label for="rvName">Как тебя зовут</label><input id="rvName" maxlength="60" placeholder="Например: Макс"></div>
+      <div class="fld"><label for="rvRole">Подпись <i>(роль или проект)</i></label><input id="rvRole" maxlength="80" placeholder="Например: владелец кофейни"></div>
+      <div class="fld"><label>Оценка</label><div class="star-pick" id="rvStars"></div></div>
+      <div class="fld"><label for="rvBody">Текст отзыва</label><textarea id="rvBody" maxlength="1200" placeholder="Что понравилось, как проходила работа…"></textarea></div>
+      <div class="btnline"><button type="button" class="go" id="rvSend">Отправить на проверку</button></div>
+      <p class="p" id="rvMsg" style="margin-top:10px"></p>
     </div>
     <div class="box"><b>Скоро здесь:</b> личные файлы — добавлю в следующем обновлении.</div>
     <p class="p" style="margin-top:18px"><a href="index.html" style="color:#4cc2ff;text-decoration:none">← на главную BotFold</a></p>
@@ -417,7 +433,9 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
           +(o.options?'<div class="oj-meta">Опции: '+esc(o.options)+'</div>':'')
           +(o.task?'<div class="oj-meta">«'+esc(o.task)+'»</div>':'')
           +steps
-          +(o.status==='Отменён'?'<div class="oj-meta cancel">Заказ отменён — напиши Артуру в MAX, разберётесь.</div>':'')+'<div class="oj-acts"><button type="button" class="btn ghost oj-chat" data-chat="'+esc(o.id)+'">Чат с Артуром</button><a class="btn ghost oj-max" href="https://max.ru/u/f9LHodD0cOICyKEWoGIQHi2qsvBrmbKU_SlHlQaEXp2v1Xj-FsaOJie0ukg" target="_blank" rel="noopener">Написать по заказу в MAX</a></div>';
+          +(o.status==='Отменён'?'<div class="oj-meta cancel">Заказ отменён — напиши Артуру в MAX, разберётесь.</div>':'')+'<div class="oj-acts">'
+          + (o.status==='Ожидает оплаты' ? '<button type="button" class="btn oj-chat" data-paid="'+esc(o.id)+'">Я оплатил</button>' : '')
+          + '<button type="button" class="btn ghost oj-chat" data-chat="'+esc(o.id)+'">Чат с Артуром</button><a class="btn ghost oj-max" href="https://max.ru/u/f9LHodD0cOICyKEWoGIQHi2qsvBrmbKU_SlHlQaEXp2v1Xj-FsaOJie0ukg" target="_blank" rel="noopener">Написать по заказу в MAX</a></div>';
         list.appendChild(d);
       });
     });
@@ -470,6 +488,22 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
     return d.toLocaleDateString('ru-RU', {day:'numeric', month:'short'}) + ', ' + d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
   }
   list.addEventListener('click', function(e){
+    var pb = e.target.closest('button[data-paid]');
+    if (pb){
+      var oid = pb.getAttribute('data-paid');
+      pb.disabled = true;
+      pb.textContent = 'Отмечаем…';
+      sb.from('orders').update({ status: 'Ожидает подтверждения' }).eq('id', oid).then(function(r){
+        if (r.error){
+          pb.disabled = false;
+          pb.textContent = 'Я оплатил';
+          alert('Не получилось отметить оплату: ' + ((r.error.message||'') + (String(r.error.message||'').toLowerCase().indexOf('row-level') >= 0 ? '\n\nНужно выполнить обновлённую миграцию supabase/02-projects-orders.sql (политика «user marks own order paid»).' : '')));
+          return;
+        }
+        loadMy();
+      });
+      return;
+    }
     var cb = e.target.closest('button[data-chat]');
     if (cb){
       var item = cb.closest('.ord-item');
@@ -488,6 +522,82 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
       if (oid && document.getElementById('pcm' + oid)) loadMsgs(oid);
     }).subscribe();
   }
+})();
+</script>
+<script>
+(function(){
+  var card = document.getElementById('reviewCard');
+  var sb = null; try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch(e){}
+  if (!card || !sb) return;
+  var starsVal = 5;
+  var box = document.getElementById('rvStars');
+  function renderStars(){
+    if (!box) return;
+    box.innerHTML = '';
+    for (var i=1;i<=5;i++){
+      (function(v){
+        var b=document.createElement('button'); b.type='button';
+        b.className = 'star' + (v <= starsVal ? ' on' : '');
+        b.textContent='★'; b.setAttribute('aria-label', v + ' из 5');
+        b.addEventListener('click', function(){ starsVal=v; renderStars(); });
+        box.appendChild(b);
+      })(i);
+    }
+  }
+  renderStars();
+
+  var user = null;
+  sb.auth.getSession().then(function(r){
+    var s=r&&r.data&&r.data.session;
+    if (!s || !s.user) return;
+    user = s.user;
+    card.classList.remove('hidden');
+    var nameInput = document.getElementById('rvName');
+    var md = user.user_metadata || {};
+    var suggested = ((md.first_name||'') + (md.last_name ? ' ' + md.last_name : '')).trim();
+    if (nameInput && !nameInput.value && suggested) nameInput.value = suggested;
+  });
+
+  function setRMsg(t, ok){
+    var el=document.getElementById('rvMsg'); if(!el) return;
+    el.textContent=t; el.className='p ' + (ok ? 'ok' : 'err');
+  }
+
+  var send=document.getElementById('rvSend');
+  if (send) send.addEventListener('click', function(){
+    if (!user){ setRMsg('Сначала войди в аккаунт.', false); return; }
+    var name=(document.getElementById('rvName').value||'').trim();
+    var role=(document.getElementById('rvRole').value||'').trim();
+    var body=(document.getElementById('rvBody').value||'').trim();
+    if (name.length < 2){ setRMsg('Напиши имя (минимум 2 символа).', false); return; }
+    if (body.length < 5){ setRMsg('Текст отзыва слишком короткий.', false); return; }
+    setRMsg('Отправляем…', true);
+    send.disabled = true;
+    sb.from('reviews').insert({
+      user_id: user.id,
+      author_name: name,
+      author_role: role || null,
+      stars: starsVal,
+      body: body,
+      published: false
+    }).then(function(res){
+      send.disabled = false;
+      if (res.error){
+        var msg = (res.error.message||'') + '';
+        if (msg.toLowerCase().indexOf('row-level') >= 0 || msg.toLowerCase().indexOf('policy') >= 0){
+          setRMsg('Не отправилось: нужна новая политика отзывов. Выполни supabase/01-profiles-admins.sql в Supabase.', false);
+        } else {
+          setRMsg('Не отправилось: ' + (res.error.message || 'попробуй ещё раз'), false);
+        }
+        return;
+      }
+      document.getElementById('rvBody').value='';
+      setRMsg('Отзыв отправлен на проверку. Артур увидит его в админке и опубликует после проверки.', true);
+    }).catch(function(){
+      send.disabled = false;
+      setRMsg('Ошибка сети. Попробуй ещё раз.', false);
+    });
+  });
 })();
 </script>
 <script>

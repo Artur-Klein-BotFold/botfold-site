@@ -746,7 +746,7 @@ footer{border-top:1px solid var(--border);padding:44px 0 36px}
   .hero-art{opacity:.3}
   .pl10-badge{box-shadow:0 0 30px rgba(42,171,238,.35)}
 }
-section#faq,section#reviews,section#contacts{content-visibility:auto;contain-intrinsic-size:auto 900px}
+section#faq,section#reviews,section#projects,section#contacts{content-visibility:auto;contain-intrinsic-size:auto 900px}
 
 
 /* ── 10.0c: тач-оптимизация + заметные акценты ── */
@@ -931,6 +931,7 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
       <a href="#process">Как работаем</a>
       <a href="#faq">Вопросы</a>
       <a href="#reviews">Отзывы</a>
+      <a href="#projects">Проекты</a>
       <a href="#contacts">Контакты</a>
     </nav>
     <div class="nav-cta">
@@ -1403,6 +1404,24 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
           <h3>Место для первого отзыва свободно</h3>
           <p>Первые клиенты получают максимальное внимание: подробный бесплатный бриф, промежуточные версии на каждом этапе и поддержку после запуска.</p>
           <a class="btn btn-primary" href="#leadForm"><svg><use href="#i-send"/></svg>Стать первым клиентом</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОЕКТЫ -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="kicker">Проекты</span>
+        <h2>Готовые <span class="gr">работы</span></h2>
+        <p>Проекты, которые уже сделаны. Новые появляются здесь после запуска.</p>
+      </div>
+      <div class="grid-3" id="projGrid">
+        <div class="rev-soon reveal" id="projSoon" style="grid-column:1/-1">
+          <span class="rev-soon-ico"><svg><use href="#i-send"/></svg></span>
+          <h3>Первые кейсы скоро появятся</h3>
+          <p>Как только проект будет готов и опубликован, здесь появится ссылка на него.</p>
         </div>
       </div>
     </div>
@@ -1995,38 +2014,81 @@ document.getElementById('year').textContent=new Date().getFullYear();
   "use strict";
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
-  var grid = document.getElementById("revGrid");
-  if (!grid) return;
   var sb = null;
-  try { sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); } catch(e){ return; }
+  try { sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); } catch(e){ sb = null; }
   if (!sb) return;
-  sb.from("reviews").select("*").eq("published", true).order("created_at", { ascending: false }).limit(24)
-    .then(function(r){
-      var rows = (r && r.data) || [];
-      if (!rows.length) return;
-      var soon = document.querySelector(".rev-soon");
-      if (soon) soon.style.display = "none";
-      rows.forEach(function(rv){
-        var card = document.createElement("div");
-        card.className = "rev-card";
-        var name = rv.author_name || "Клиент";
-        var init = name.trim().charAt(0).toUpperCase();
-        var stars = (rv.stars || 5);
-        var head = document.createElement("div");
-        head.className = "rev-head";
-        head.innerHTML =
-          "<span class=\"rev-ava\">" + esc(init) + "</span>"
-          + "<div><b class=\"rev-name\">" + esc(name) + "</b>"
-          + (rv.author_role ? "<span class=\"rev-role\">" + esc(rv.author_role) + "</span>" : "")
-          + "</div>"
-          + "<span class=\"rev-stars\">" + "\u2605".repeat(stars) + "\u2606".repeat(5-stars) + "</span>";
-        card.appendChild(head);
-        var body = document.createElement("p");
-        body.textContent = rv.body || "";
-        card.appendChild(body);
-        grid.appendChild(card);
+
+  var grid = document.getElementById("revGrid");
+  if (grid) {
+    sb.from("reviews").select("*").eq("published", true).order("created_at", { ascending: false }).limit(24)
+      .then(function(r){
+        var rows = (r && r.data) || [];
+        if (!rows.length) return;
+        var soon = grid.querySelector(".rev-soon");
+        if (soon) soon.style.display = "none";
+        rows.forEach(function(rv){
+          var card = document.createElement("div");
+          card.className = "rev-card";
+          var name = rv.author_name || "Клиент";
+          var init = name.trim().charAt(0).toUpperCase();
+          var stars = (rv.stars || 5);
+          var head = document.createElement("div");
+          head.className = "rev-head";
+          head.innerHTML =
+            "<span class=\"rev-ava\">" + esc(init) + "</span>"
+            + "<div><b class=\"rev-name\">" + esc(name) + "</b>"
+            + (rv.author_role ? "<span class=\"rev-role\">" + esc(rv.author_role) + "</span>" : "")
+            + "</div>"
+            + "<span class=\"rev-stars\">" + "\u2605".repeat(stars) + "\u2606".repeat(5-stars) + "</span>";
+          card.appendChild(head);
+          var body = document.createElement("p");
+          body.textContent = rv.body || "";
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
       });
-    });
+  }
+
+  var pg = document.getElementById("projGrid");
+  if (pg) {
+    sb.from("projects").select("id,title,kind,url,note,status,created_at").eq("published", true).order("created_at", { ascending: false }).limit(24)
+      .then(function(r){
+        var rows = (r && r.data) || [];
+        if (!rows.length) return;
+        var soon = document.getElementById("projSoon");
+        if (soon) soon.style.display = "none";
+        rows.forEach(function(p){
+          var card = document.createElement("div");
+          card.className = "rev-card";
+          var kind = p.kind === "bot" ? "Telegram-бот" : "Сайт";
+          var link = p.url ? String(p.url) : "";
+          if (link && !/^https?:\/\//i.test(link) && !/^mailto:/i.test(link)) {
+            if (/^(t\.me\/|max\.ru\/)/i.test(link)) link = "https://" + link; else link = "";
+          }
+          var head = document.createElement("div");
+          head.className = "rev-head";
+          head.innerHTML = "<span class='rev-ava'>" + esc((p.title||"П").trim().charAt(0).toUpperCase()) + "</span>"
+            + "<div><b class='rev-name'>" + esc(p.title || "Проект") + "</b>"
+            + "<span class='rev-role'>" + esc(kind) + (p.status ? " · " + esc(p.status) : "") + "</span></div>";
+          card.appendChild(head);
+          var body = document.createElement("p");
+          body.textContent = p.note || (link ? "Открыть проект можно по ссылке ниже." : "Проект выполнен под задачу клиента.");
+          card.appendChild(body);
+          if (link){
+            var a = document.createElement("a");
+            a.className = "pj-link";
+            a.href = link;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = "Открыть проект ↗";
+            a.style.marginTop = "12px";
+            a.style.display = "inline-flex";
+            card.appendChild(a);
+          }
+          pg.appendChild(card);
+        });
+      });
+  }
 })();
 </script>
 <script>
@@ -2087,7 +2149,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
     new MutationObserver(function(){ if(!fo.hidden){ showToast('Заявка отправлена! Отвечу в течение дня.','ok'); confettiBurst(); } }).observe(fo,{attributes:true,attributeFilter:['hidden']});
   }
   var links=[].slice.call(document.querySelectorAll('.nav-links a'));
-  var secs=['services','price','order','process','faq','reviews','contacts'].map(function(id){return document.getElementById(id)}).filter(Boolean);
+  var secs=['services','price','order','process','faq','reviews','projects','contacts'].map(function(id){return document.getElementById(id)}).filter(Boolean);
   if('IntersectionObserver' in window&&links.length){
     var io=new IntersectionObserver(function(es){
       es.forEach(function(e){ if(e.isIntersecting){ links.forEach(function(l){ l.classList.toggle('active', l.getAttribute('href')==='#'+e.target.id); }); } });

@@ -11,16 +11,19 @@
 -- ── 1. Проекты (портфолио) ─────────────────────────────────────
 create table if not exists public.projects (
   id          bigserial primary key,
-  owner_email text not null,
+  owner_email text,
   title       text not null,
   kind        text not null default 'site',   -- site | bot
   url         text,
   note        text,
   duration    text not null default '',
   status      text not null default 'В работе',
+  published   boolean not null default false,
   created_at  timestamptz not null default now()
 );
 alter table public.projects add column if not exists duration text not null default '';
+alter table public.projects add column if not exists published boolean not null default false;
+alter table public.projects alter column owner_email drop not null;
 -- Историческая опечатка в старых базах
 alter table public.projects alter column status set default 'В работе';
 update public.projects set status = 'В работе' where status = 'В работа';
@@ -30,6 +33,11 @@ drop policy if exists "user reads own projects" on public.projects;
 create policy "user reads own projects" on public.projects
   for select to authenticated
   using (owner_email = auth.jwt() ->> 'email');
+
+drop policy if exists "public reads published projects" on public.projects;
+create policy "public reads published projects" on public.projects
+  for select to anon, authenticated
+  using (published = true);
 
 drop policy if exists "admins manage projects" on public.projects;
 create policy "admins manage projects" on public.projects
@@ -99,6 +107,20 @@ drop policy if exists "admins update orders" on public.orders;
 create policy "admins update orders" on public.orders
   for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
+
+-- Клиент может отметить только свой заказ как "оплату отправил".
+-- Менять что-либо ещё (цену, описание, чужой заказ) эта политика не даёт.
+drop policy if exists "user marks own order paid" on public.orders;
+create policy "user marks own order paid" on public.orders
+  for update to authenticated
+  using (
+    (user_id = auth.uid() or lower(coalesce(email, '')) = lower(coalesce(auth.jwt() ->> 'email', '')))
+    and status = 'Ожидает оплаты'
+  )
+  with check (
+    (user_id = auth.uid() or lower(coalesce(email, '')) = lower(coalesce(auth.jwt() ->> 'email', '')))
+    and status = 'Ожидает подтверждения'
+  );
 
 drop policy if exists "admins delete orders" on public.orders;
 create policy "admins delete orders" on public.orders

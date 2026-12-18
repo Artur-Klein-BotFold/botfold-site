@@ -124,6 +124,7 @@ create policy "admin delete admins" on public.admins
 -- ── 7. Отзывы ──────────────────────────────────────────────────
 create table if not exists public.reviews (
   id          bigserial primary key,
+  user_id     uuid references auth.users(id) on delete set null,
   author_name text not null,
   author_role text,
   stars       int not null default 5 check (stars between 1 and 5),
@@ -131,12 +132,24 @@ create table if not exists public.reviews (
   published   boolean not null default false,
   created_at  timestamptz not null default now()
 );
+alter table public.reviews add column if not exists user_id uuid references auth.users(id) on delete set null;
 alter table public.reviews enable row level security;
 
 drop policy if exists "published reviews readable" on public.reviews;
 create policy "published reviews readable" on public.reviews
   for select to authenticated, anon
   using (published = true or public.is_admin());
+
+-- Клиент может отправить отзыв на модерацию (published=false). Публикует только админ.
+drop policy if exists "user submits review" on public.reviews;
+create policy "user submits review" on public.reviews
+  for insert to authenticated
+  with check (
+    published = false
+    and (user_id is null or user_id = auth.uid())
+    and length(btrim(coalesce(author_name, ''))) between 2 and 80
+    and length(btrim(coalesce(body, ''))) between 5 and 2000
+  );
 
 drop policy if exists "admins manage reviews" on public.reviews;
 create policy "admins manage reviews" on public.reviews

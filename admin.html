@@ -215,22 +215,9 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     </section>
 
     <section id="scrR" class="hidden">
-      <div class="card" style="margin-bottom:16px">
-        <h2 class="h">Добавить отзыв</h2>
-        <div class="grid2">
-          <div class="f"><label for="rName">Имя клиента</label><input id="rName" placeholder="Например: Макс"></div>
-          <div class="f"><label for="rRole">Подпись <i>(роль или проект)</i></label><input id="rRole" placeholder="Например: владелец кофейни"></div>
-        </div>
-        <div class="f"><label>Оценка</label><div id="stars"></div></div>
-        <div class="f"><label for="rBody">Текст отзыва</label><textarea id="rBody" placeholder="Что понравилось, как проходила работа…"></textarea></div>
-        <label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;cursor:pointer">
-          <input type="checkbox" id="rPub" checked style="width:auto"> Опубликовать сразу — отзыв появится на сайте
-        </label>
-        <div class="btnline"><button type="button" class="btn" id="rAdd">Добавить отзыв</button></div>
-      </div>
       <div class="card">
-        <h2 class="h">Все отзывы</h2>
-        <p class="p" style="margin-bottom:14px">Неопубликованные не видны на сайте. Отзыв можно в любой момент включить или убрать.</p>
+        <h2 class="h">Отзывы: модерация</h2>
+        <p class="p" style="margin-bottom:14px">Отзывы приходят от клиентов из личного кабинета. Проверь текст и только потом нажми «Опубликовать» — до этого отзыв на сайте не виден. Скрыть или удалить можно в любой момент.</p>
         <div class="revcards" id="revList"><p class="p">Загрузка…</p></div>
       </div>
     </section>
@@ -238,7 +225,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     <section id="scrP" class="hidden">
       <div class="card">
         <h2 class="h">Проекты клиентов</h2>
-        <div class="ad-row"><label>Почта клиента (как в его аккаунте)</label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
+        <div class="ad-row"><label>Почта клиента <i>(необязательно — только чтобы он видел проект в кабинете)</i></label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
         <div class="ad-2" style="margin-bottom:10px">
           <div class="ad-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Название проекта клиента"></div>
           <div class="ad-row" style="margin:0"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
@@ -249,6 +236,9 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         </div>
         <div class="ad-row"><label>Описание проекта (что сделано)</label><input id="pNote" maxlength="400" placeholder="Что было сделано, какие механики…"></div>
         <div class="ad-row"><label>Статус</label><select id="pStatus"><option>В работе</option><option>Готов</option><option>Доработка</option></select></div>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;cursor:pointer;margin:4px 0 10px">
+          <input type="checkbox" id="pPub" style="width:auto"> Показать на сайте — проект увидят все посетители
+        </label>
         <div class="btnline"><button type="button" class="btn" id="pAdd">Добавить проект</button></div>
         <p class="msg" id="pMsg"></p>
       </div>
@@ -457,24 +447,13 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
   }
   $("q").addEventListener("input", function(){ safeTable(renderUsers); });
 
-  /* ── ОТЗЫВЫ ── */
-  var reviews = [], starsVal = 5;
-  function renderStarsPick(){
-    var box = $("stars"); box.innerHTML = "";
-    for (var i = 1; i <= 5; i++){
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "star" + (i <= starsVal ? " on" : "");
-      b.textContent = "★"; b.setAttribute("aria-label", i + " из 5");
-      (function(v){ b.addEventListener("click", function(){ starsVal = v; renderStarsPick(); }); })(i);
-      box.appendChild(b);
-    }
-  }
-  renderStarsPick();
+  /* ── ОТЗЫВЫ (только модерация) ── */
+  var reviews = [];
   function starStr(n){ return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
   function renderReviews(){
     var list = $("revList"); list.innerHTML = "";
     if (!reviews.length){
-      list.innerHTML = "<p class='p'>Отзывов пока нет — добавь первый через форму выше.</p>";
+      list.innerHTML = "<p class='p'>Отзывов пока нет. Как только клиент оставит отзыв в личном кабинете — он появится здесь на проверку.</p>";
       return;
     }
     reviews.forEach(function(r){
@@ -525,22 +504,6 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       loadReviews(); setMsg("Отзыв удалён.", true);
     });
   }
-  $("rAdd").addEventListener("click", function(){
-    var name = $("rName").value.trim(), body = $("rBody").value.trim();
-    if (name.length < 2) { setMsg("Имя клиента — минимум 2 символа.", false); return; }
-    if (body.length < 5) { setMsg("Текст отзыва слишком короткий.", false); return; }
-    setMsg("Добавляем…", true);
-    sb.from("reviews").insert({
-      author_name: name, author_role: $("rRole").value.trim(), stars: starsVal,
-      body: body, published: $("rPub").checked
-    }).then(function(res){
-      if (res.error) { setMsg("Не добавилось: " + why(res.error), false); return; }
-      $("rName").value = ""; $("rRole").value = ""; $("rBody").value = "";
-      starsVal = 5; renderStarsPick();
-      loadReviews(); setMsg($("rPub").checked ? "Отзыв добавлен и опубликован." : "Отзыв добавлен как черновик.", true);
-    });
-  });
-
   /* ── ПРОЕКТЫ ── */
   var projects = [];
   function renderProj(){
@@ -555,12 +518,14 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         return "<option" + (p.status === s ? " selected" : "") + ">" + s + "</option>";
       }).join("");
       d.innerHTML = "<div class='ttl'>" + esc(p.title)
-        + "<span class='badge'>" + (p.kind === "site" ? "Сайт" : "Бот") + "</span></div>"
-        + "<div class='meta'>" + esc(p.owner_email) + " · " + fmtDate(p.created_at) + "</div>"
+        + "<span class='badge'>" + (p.kind === "site" ? "Сайт" : "Бот") + "</span>"
+        + (p.published ? "<span class='badge b-pub'>на сайте</span>" : "<span class='badge b-draft'>скрыт</span>") + "</div>"
+        + "<div class='meta'>" + (p.owner_email ? esc(p.owner_email) + " · " : "") + fmtDate(p.created_at) + "</div>"
         + (p.url ? "<div class='meta'><a href='" + esc(p.url) + "' target='_blank' rel='noopener'>Открыть проект ↗</a></div>" : "")
         + (p.note ? "<div class='meta'>" + esc(p.note) + "</div>" : "")
         + (p.duration ? "<div class='meta'>Длительность: " + esc(p.duration) + "</div>" : "")
         + "<div class='acts'><select data-id='" + esc(p.id) + "'>" + st + "</select>"
+        + "<button type='button' class='btn ghost' data-pub='" + esc(p.id) + "'>" + (p.published ? "Скрыть с сайта" : "Опубликовать") + "</button>"
         + "<button type='button' class='btn ghost' data-del='" + esc(p.id) + "'>Удалить</button></div>";
       box.appendChild(d);
     });
@@ -584,6 +549,17 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     });
   });
   $("projList").addEventListener("click", function(e){
+    var pb = e.target.closest("button[data-pub]");
+    if (pb){
+      var id = pb.getAttribute("data-pub");
+      var cur = projects.filter(function(p){ return String(p.id) === id; })[0];
+      var val = !(cur && cur.published);
+      sb.from("projects").update({ published: val }).eq("id", id).then(function(r){
+        if (r.error) { setMsg("Не сохранилось: " + why(r.error), false); return; }
+        loadProjects(); setMsg(val ? "Проект опубликован — он появился на сайте." : "Проект скрыт с сайта.", true);
+      });
+      return;
+    }
     var b = e.target.closest("button[data-del]"); if (!b) return;
     if (!confirm("Удалить этот проект безвозвратно?")) return;
     sb.from("projects").delete().eq("id", b.getAttribute("data-del")).then(function(r){
@@ -593,16 +569,18 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
   });
   $("pAdd").addEventListener("click", function(){
     var email = $("pEmail").value.trim(), title = $("pTitle").value.trim();
-    if (!email || !title) { setMsg("Укажи почту клиента и название проекта.", false); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg("Почта клиента выглядит некорректно — проверь её.", false); return; }
+    if (!title) { setMsg("Укажи название проекта.", false); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg("Почта клиента выглядит некорректно — проверь её.", false); return; }
+    var willPublish = $("pPub").checked;
     setMsg("Сохраняем…", true);
     sb.from("projects").insert({
-      owner_email: email, title: title, kind: $("pKind").value,
-      url: $("pUrl").value.trim(), note: $("pNote").value.trim(), duration: $("pDur").value.trim(), status: $("pStatus").value
+      owner_email: email || null, title: title, kind: $("pKind").value,
+      url: $("pUrl").value.trim(), note: $("pNote").value.trim(), duration: $("pDur").value.trim(),
+      status: $("pStatus").value, published: willPublish
     }).then(function(r){
       if (r.error) { setMsg("Не сохранилось: " + why(r.error), false); return; }
-      $("pEmail").value = ""; $("pTitle").value = ""; $("pUrl").value = ""; $("pNote").value = ""; $("pDur").value = "";
-      loadProjects(); setMsg("Проект добавлен — клиент увидит его в профиле.", true);
+      $("pEmail").value = ""; $("pTitle").value = ""; $("pUrl").value = ""; $("pNote").value = ""; $("pDur").value = ""; $("pPub").checked = false;
+      loadProjects(); setMsg(willPublish ? "Проект добавлен и опубликован — он уже на сайте." : "Проект добавлен. Нажми «Опубликовать», когда захочешь показать его на сайте.", true);
     });
   });
 
@@ -654,7 +632,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       var st = STATUSES.map(function(s){
         return "<option" + (o.status === s ? " selected" : "") + ">" + s + "</option>";
       }).join("");
-      var conf = (o.status === "Ожидает подтверждения")
+      var conf = (o.status === "Ожидает подтверждения" || o.status === "Ожидает оплаты")
         ? "<button type='button' class='btn' data-paid='" + esc(o.id) + "'>Подтвердить оплату</button>" : "";
       d.innerHTML = "<div class='ttl'>" + esc(kindLbl(o.kind) || o.pkg || "Заказ")
         + "<span class='badge " + stCls(o.status) + "'>" + esc(o.status || "") + "</span>"
