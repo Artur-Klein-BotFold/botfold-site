@@ -614,45 +614,60 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       return;
     }
     var list = orders.filter(function(o){
-      if (ordFilter !== "all" && o.status !== ordFilter) return false;
+      if (ordFilter !== "all" && String(o.status||"") !== ordFilter) return false;
       if (ordQuery){
-        var hay = ((o.name||"") + " " + (o.phone||"") + " " + (o.email||"") + " " + (o.task||"") + " " + (o.options||"")).toLowerCase();
+        var hay = ((o.name||"") + " " + (o.phone||"") + " " + (o.email||"") + " " + (o.contact||"") + " " + (o.task||"") + " " + (o.options||"") + " " + (o.pkg||"")).toLowerCase();
         if (hay.indexOf(ordQuery) < 0) return false;
       }
       return true;
     });
     updateOrdStats();
     if (!list.length){
-      box.innerHTML = "<p class='p'>Ничего не найдено — попробуй другой статус или очисти поиск.</p>";
+      box.innerHTML = "<p class='p'>Ничего не найдено по фильтру «" + esc(ordFilter) + "» (всего заказов: " + orders.length + "). Нажми «Все» или очисти поиск.</p>";
       return;
     }
+    var info = document.createElement("p");
+    info.className = "p";
+    info.style.marginBottom = "10px";
+    info.textContent = "Показано заказов: " + list.length + " из " + orders.length;
+    box.appendChild(info);
     list.forEach(function(o){
       try{
       var d = document.createElement("div"); d.className = "ad-item";
+      var curStatus = String(o.status || "Ожидает оплаты");
       var st = STATUSES.map(function(s){
-        return "<option" + (o.status === s ? " selected" : "") + ">" + s + "</option>";
+        return "<option" + (curStatus === s ? " selected" : "") + ">" + s + "</option>";
       }).join("");
-      var conf = (o.status === "Ожидает подтверждения" || o.status === "Ожидает оплаты")
-        ? "<button type='button' class='btn' data-paid='" + esc(o.id) + "'>Подтвердить оплату</button>" : "";
-      d.innerHTML = "<div class='ttl'>" + esc(kindLbl(o.kind) || o.pkg || "Заказ")
-        + "<span class='badge " + stCls(o.status) + "'>" + esc(o.status || "") + "</span>"
-        + (o.urgent ? "<span class='badge b-urg'>Срочно</span>" : "") + "</div>"
-        + (o.price ? "<div class='meta ord-price'>" + fmtRub(o.price) + " · срок " + esc(String(o.days || "")) + " дн.</div>" : "")
-        + "<div class='meta'>" + esc(o.name||"") + (o.phone ? " · " + esc(o.phone) : "")
-        + (o.email ? " · " + esc(o.email) : "") + " · " + fmtDate(o.created_at) + "</div>"
-        + (o.options ? "<div class='meta'>Опции: " + esc(o.options) + "</div>" : "")
-        + (o.task ? "<div class='meta'>«" + esc(o.task) + "»</div>" : "")
-        + "<div class='acts'><select data-id='" + esc(o.id) + "'>" + st + "</select>" + conf
-        + "<button type='button' class='btn ghost' data-chat='" + esc(o.id) + "'>Чат</button>"
-        + "<button type='button' class='btn ghost' data-del='" + esc(o.id) + "'>Удалить</button></div>";
+      if (STATUSES.indexOf(curStatus) < 0) {
+        st = "<option selected>" + esc(curStatus) + "</option>" + st;
+      }
+      var conf = (curStatus === "Ожидает подтверждения" || curStatus === "Ожидает оплаты")
+        ? "<button type='button' class='btn' data-paid='" + esc(String(o.id||"")) + "'>Подтвердить оплату</button>" : "";
+      var title = kindLbl(o.kind) || o.pkg || "Заказ";
+      var phone = o.phone || o.contact || "";
+      d.innerHTML = "<div class='ttl'>" + esc(title)
+        + " <span class='badge " + stCls(curStatus) + "'>" + esc(curStatus) + "</span>"
+        + (o.urgent ? " <span class='badge b-urg'>Срочно</span>" : "") + "</div>"
+        + ((o.price || o.days) ? "<div class='meta ord-price'>" + fmtRub(o.price || 0) + " · срок " + esc(String(o.days || "—")) + " дн.</div>" : "")
+        + "<div class='meta'><b>Клиент:</b> " + esc(o.name||"—")
+        + (phone ? " · <b>Тел.:</b> " + esc(phone) : "")
+        + (o.email ? " · <b>Почта:</b> " + esc(o.email) : "") + "</div>"
+        + "<div class='meta'><b>Дата:</b> " + fmtDate(o.created_at) + " · <b>ID:</b> " + esc(String(o.id||"")) + "</div>"
+        + (o.options ? "<div class='meta'><b>Опции:</b> " + esc(o.options) + "</div>" : "")
+        + (o.task ? "<div class='meta'><b>Задача:</b> «" + esc(o.task) + "»</div>" : "")
+        + "<div class='acts'><select data-id='" + esc(String(o.id||"")) + "'>" + st + "</select>" + conf
+        + "<button type='button' class='btn ghost' data-chat='" + esc(String(o.id||"")) + "'>Чат</button>"
+        + "<button type='button' class='btn ghost' data-del='" + esc(String(o.id||"")) + "'>Удалить</button></div>";
         box.appendChild(d);
       }catch(err){
+        console.error("order render error", err, o);
         var dd = document.createElement("div"); dd.className = "ad-item";
         dd.style.cssText = "border:1px solid #ff6b6b;border-radius:12px;padding:12px 14px;background:rgba(255,107,107,.08)";
         dd.innerHTML = "<div class='ttl' style='color:#ff6b6b'>Ошибка отрисовки этого заказа</div>"
           + "<div class='meta' style='color:#ff6b6b;white-space:pre-wrap'>" + esc(String((err && err.message) || err))
           + " · id=" + esc(String((o && o.id) || "?")) + " · kind=" + esc(String((o && o.kind) || "?"))
-          + " · status=" + esc(String((o && o.status) || "?")) + "</div>";
+          + " · status=" + esc(String((o && o.status) || "?")) + "</div>"
+          + "<pre style='white-space:pre-wrap;color:#ffd9d9;font-size:12px;margin-top:8px'>" + esc(JSON.stringify(o||{}, null, 2)) + "</pre>";
         box.appendChild(dd);
       }
     });
@@ -678,10 +693,30 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         orders = [];
         $("ordersList").innerHTML = "<p class='p err'>Не загрузилось: " + esc(why(r.error)) + "</p>";
         $("ordStats").textContent = "Статистика недоступна: см. ошибку выше.";
+        console.error("orders load error", r.error);
         return;
       }
-      orders = r.data || [];
+      orders = Array.isArray(r.data) ? r.data : [];
+      console.log("orders loaded", orders.length, orders[0] || null);
+      // Диагностика случая «счётчик есть, карточек нет»
+      if (!orders.length){
+        $("ordStats").innerHTML = "Всего заказов (за всё время): <b>0</b> (запрос вернулся без ошибки, но rows пустые).";
+      }
       safeList("ordersList", renderOrders);
+      // если вдруг отрисовка не вывела ни одной карточки — покажем сырые данные
+      setTimeout(function(){
+        var box = $("ordersList");
+        if (orders.length && box && !box.querySelector('.ad-item')){
+          box.innerHTML = "<p class='p err'>Заказы пришли из базы (" + orders.length + "), но карточки не отрисовались. Ниже — сырые данные для диагностики:</p>"
+            + "<pre style='white-space:pre-wrap;font-size:12px;line-height:1.45;color:#cfe8ff;background:#0d1022;border:1px solid #263055;border-radius:12px;padding:12px;max-height:50vh;overflow:auto'>" + esc(JSON.stringify(orders, null, 2)) + "</pre>";
+        }
+      }, 0);
+    }).catch(function(e){
+      ordDone = true;
+      orders = [];
+      $("ordersList").innerHTML = "<p class='p err'>Ошибка запроса заказов: " + esc(String((e && e.message) || e)) + "</p>";
+      $("ordStats").textContent = "Статистика недоступна.";
+      console.error("orders load exception", e);
     });
   }
   /* ── ЧАТ ПО ЗАКАЗУ ── */
