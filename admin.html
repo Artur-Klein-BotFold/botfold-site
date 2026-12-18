@@ -106,13 +106,13 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 @media (prefers-reduced-motion:reduce){.anim,.msg.ok,.msg.err{animation:none}}
 
 /* проекты и заказы */
-.ad-card{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:14px; margin:12px 0}
-.ad-row{display:grid; gap:6px; margin-bottom:10px}
-.ad-row label{font-size:.85rem; color:#a3acc2}
-.ad-row input,.ad-row select,.ad-row textarea{width:100%; box-sizing:border-box; background:rgba(255,255,255,.05);
+.form-card{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:14px; margin:12px 0}
+.form-row{display:grid; gap:6px; margin-bottom:10px}
+.form-row label{font-size:.85rem; color:#a3acc2}
+.form-row input,.form-row select,.form-row textarea{width:100%; box-sizing:border-box; background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.12); border-radius:9px; color:#eef1f7; padding:9px 11px; font:inherit; outline:none}
-.ad-row input:focus,.ad-row select:focus,.ad-row textarea:focus{border-color:rgba(42,171,238,.6); box-shadow:0 0 0 3px rgba(42,171,238,.12)}
-.ad-2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:rgba(42,171,238,.6); box-shadow:0 0 0 3px rgba(42,171,238,.12)}
+.form-2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
 .ord-list{display:grid; gap:10px; margin-top:10px}
 .ord-card{border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:6px;
   background:rgba(255,255,255,.05); opacity:1; visibility:visible; min-height:40px}
@@ -142,7 +142,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .badge.b-done{background:rgba(34,229,193,.2); color:#7ef7d8; border-color:rgba(34,229,193,.5)}
 .badge.b-cancel{background:rgba(255,92,122,.12); color:#ff5c7a; border-color:rgba(255,92,122,.35)}
 .badge.b-urg{background:rgba(224,107,255,.14); color:#e59cff; border-color:rgba(224,107,255,.35)}
-@media (max-width:640px){.ad-2{grid-template-columns:1fr}}
+@media (max-width:640px){.form-2{grid-template-columns:1fr}}
 select{color-scheme:dark}
 select option,select optgroup{background:#17112b;color:#eef1f7}
 .chatbox{margin-top:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
@@ -226,17 +226,17 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     <section id="scrP" class="hidden">
       <div class="card">
         <h2 class="h">Проекты клиентов</h2>
-        <div class="ad-row"><label>Почта клиента <i>(необязательно — только чтобы он видел проект в кабинете)</i></label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
-        <div class="ad-2" style="margin-bottom:10px">
-          <div class="ad-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Название проекта клиента"></div>
-          <div class="ad-row" style="margin:0"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
+        <div class="form-row"><label>Почта клиента <i>(необязательно — только чтобы он видел проект в кабинете)</i></label><input id="pEmail" type="email" placeholder="client@mail.ru"></div>
+        <div class="form-2" style="margin-bottom:10px">
+          <div class="form-row" style="margin:0"><label>Название</label><input id="pTitle" maxlength="80" placeholder="Название проекта клиента"></div>
+          <div class="form-row" style="margin:0"><label>Тип</label><select id="pKind"><option value="bot">Бот</option><option value="site">Сайт</option></select></div>
         </div>
-        <div class="ad-2" style="margin-bottom:10px">
-          <div class="ad-row" style="margin:0"><label>Длительность разработки</label><input id="pDur" maxlength="40" placeholder="Например: 3 дня, 2 недели"></div>
-          <div class="ad-row" style="margin:0"><label>Ссылка на проект</label><input id="pUrl" type="url" placeholder="https://… или t.me/…"></div>
+        <div class="form-2" style="margin-bottom:10px">
+          <div class="form-row" style="margin:0"><label>Длительность разработки</label><input id="pDur" maxlength="40" placeholder="Например: 3 дня, 2 недели"></div>
+          <div class="form-row" style="margin:0"><label>Ссылка на проект</label><input id="pUrl" type="url" placeholder="https://… или t.me/…"></div>
         </div>
-        <div class="ad-row"><label>Описание проекта (что сделано)</label><input id="pNote" maxlength="400" placeholder="Что было сделано, какие механики…"></div>
-        <div class="ad-row"><label>Статус</label><select id="pStatus"><option>В работе</option><option>Готов</option><option>Доработка</option></select></div>
+        <div class="form-row"><label>Описание проекта (что сделано)</label><textarea id="pNote" rows="5" maxlength="2000" placeholder="Что было сделано, какие механики…"></textarea></div>
+        <div class="form-row"><label>Статус</label><select id="pStatus"><option>В работе</option><option>Готов</option><option>Доработка</option></select></div>
         <label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;cursor:pointer;margin:4px 0 10px">
           <input type="checkbox" id="pPub" style="width:auto"> Показать на сайте — проект увидят все посетители
         </label>
