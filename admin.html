@@ -113,15 +113,15 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
   border:1px solid rgba(255,255,255,.12); border-radius:9px; color:#eef1f7; padding:9px 11px; font:inherit; outline:none}
 .ad-row input:focus,.ad-row select:focus,.ad-row textarea:focus{border-color:rgba(42,171,238,.6); box-shadow:0 0 0 3px rgba(42,171,238,.12)}
 .ad-2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
-.ad-list{display:grid; gap:10px; margin-top:10px}
-.ad-item{border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:6px;
-  background:rgba(255,255,255,.02); animation:fadeUp .45s cubic-bezier(.22,.9,.3,1) both}
-.ad-item .ttl{font-weight:700; color:#eef1f7}
-.ad-item .meta{font-size:.86rem; color:#a3acc2; word-break:break-word}
-.ad-item .meta a{color:#4cc2ff}
-.ad-item .acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
-.ad-item select{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:8px; color:#eef1f7; padding:5px 8px; font:inherit}
-.ad-item .btn{padding:7px 14px; font-size:.85rem}
+.ord-list{display:grid; gap:10px; margin-top:10px}
+.ord-card{border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:6px;
+  background:rgba(255,255,255,.05); opacity:1; visibility:visible; min-height:40px}
+.ord-card .ttl{font-weight:700; color:#eef1f7}
+.ord-card .meta{font-size:.86rem; color:#a3acc2; word-break:break-word}
+.ord-card .meta a{color:#4cc2ff}
+.ord-card .acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.ord-card select{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:8px; color:#eef1f7; padding:5px 8px; font:inherit}
+.ord-card .btn{padding:7px 14px; font-size:.85rem}
 .badge.st{background:rgba(34,229,193,.12); color:#22e5c1; border-color:rgba(34,229,193,.3)}
 .ord-filters{margin-top:12px}
 .ord-stats{font-size:13px; color:#b8bdd0; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.09); border-radius:11px; padding:10px 14px; margin:10px 0}
@@ -245,7 +245,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       </div>
       <div class="card">
         <h2 class="h">Все проекты</h2>
-        <div id="projList" class="ad-list"><p class="p">Загрузка…</p></div>
+        <div id="projList" class="ord-list"><p class="p">Загрузка…</p></div>
       </div>
     </section>
 
@@ -270,7 +270,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
           </div>
           <input type="search" id="ordSearch" class="ft-search" placeholder="Поиск: имя, телефон, почта, опции…">
         </div>
-        <div id="ordersList" class="ad-list"><p class="p">Загрузка…</p></div>
+        <div id="ordersList" class="ord-list"><p class="p">Загрузка…</p></div>
       </div>
     </section>
 
@@ -278,7 +278,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       <div class="card">
         <h2 class="h">Баг-репорты</h2>
         <p class="p">Репорты от тестировщиков. Меняешь статус — он сразу виден у них в панели.</p>
-        <div id="bugsList" class="ad-list"><p class="p">Загрузка…</p></div>
+        <div id="bugsList" class="ord-list"><p class="p">Загрузка…</p></div>
       </div>
     </section>
   </div>
@@ -518,7 +518,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       return;
     }
     projects.forEach(function(p){
-      var d = document.createElement("div"); d.className = "ad-item";
+      var d = document.createElement("div"); d.className = "ord-card";
       var st = ["В работе","Готов","Доработка"].map(function(s){
         return "<option" + (p.status === s ? " selected" : "") + ">" + s + "</option>";
       }).join("");
@@ -651,7 +651,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     box.appendChild(info);
     list.forEach(function(o){
       try{
-      var d = document.createElement("div"); d.className = "ad-item";
+      var d = document.createElement("div"); d.className = "ord-card";
       var curStatus = String(o.status || "Ожидает оплаты");
       var st = STATUSES.map(function(s){
         return "<option" + (curStatus === s ? " selected" : "") + ">" + s + "</option>";
@@ -679,7 +679,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         box.appendChild(d);
       }catch(err){
         console.error("order render error", err, o);
-        var dd = document.createElement("div"); dd.className = "ad-item";
+        var dd = document.createElement("div"); dd.className = "ord-card";
         dd.style.cssText = "border:1px solid #ff6b6b;border-radius:12px;padding:12px 14px;background:rgba(255,107,107,.08)";
         dd.innerHTML = "<div class='ttl' style='color:#ff6b6b'>Ошибка отрисовки этого заказа</div>"
           + "<div class='meta' style='color:#ff6b6b;white-space:pre-wrap'>" + esc(String((err && err.message) || err))
@@ -729,11 +729,11 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       safeList("ordersList", renderOrders);
       ordDiag("v31306b3 · строк=" + orders.length + " · фильтр=" + ordFilter
         + " · поиск=" + (ordQuery || "—") + " · карточек="
-        + $("ordersList").querySelectorAll(".ad-item").length + " · вход=" + (myEmail || "нет"));
+        + $("ordersList").querySelectorAll(".ord-card").length + " · вход=" + (myEmail || "нет"));
       // если вдруг отрисовка не вывела ни одной карточки — покажем сырые данные
       setTimeout(function(){
         var box = $("ordersList");
-        if (orders.length && box && !box.querySelector('.ad-item')){
+        if (orders.length && box && !box.querySelector('.ord-card')){
           box.innerHTML = "<p class='p err'>Заказы пришли из базы (" + orders.length + "), но карточки не отрисовались. Ниже — сырые данные для диагностики:</p>"
             + "<pre style='white-space:pre-wrap;font-size:12px;line-height:1.45;color:#cfe8ff;background:#0d1022;border:1px solid #263055;border-radius:12px;padding:12px;max-height:50vh;overflow:auto'>" + esc(JSON.stringify(orders, null, 2)) + "</pre>";
         }
@@ -794,7 +794,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
   $("ordersList").addEventListener("click", function(e){
     var cb = e.target.closest("button[data-chat]");
     if (cb){
-      var item = cb.closest(".ad-item");
+      var item = cb.closest(".ord-card");
       if (item) toggleChat(cb.getAttribute("data-chat"), item);
       return;
     }
@@ -871,7 +871,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       return;
     }
     bugs.forEach(function(b){
-      var d = document.createElement("div"); d.className = "ad-item";
+      var d = document.createElement("div"); d.className = "ord-card";
       var opts = BUG_STATUSES.map(function(s){ return "<option" + (b.status === s ? " selected" : "") + ">" + s + "</option>"; }).join("");
       d.innerHTML = "<div class='ttl'>" + esc(b.title || "Без названия") + " " + sevBadge(b.severity) + "</div>"
         + (b.page ? "<div class='meta'>Страница: " + esc(b.page) + "</div>" : "")
