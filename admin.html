@@ -256,6 +256,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         <div class="ord-filters">
           <div class="ord-stats" id="ordStats">Загрузка…</div>
           <button type="button" class="btn ghost" id="ordRefresh" style="margin-top:8px">Обновить список заказов</button>
+          <div class="ord-stats" id="ordDiag" style="font-size:12px;color:#8fa0c0;margin-top:8px">диагностика: загрузка…</div>
           <div class="ord-tabs" id="ordTabs">
             <button type="button" class="ft on" data-f="all">Все</button>
             <button type="button" class="ft" data-f="Ожидает оплаты">Ожидают оплаты</button>
@@ -697,8 +698,12 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     el.innerHTML = "Всего заказов (за всё время): <b>" + orders.length + "</b> · Показано: <b>"
       + (shown == null ? orders.length : shown) + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
   }
+  function ordDiag(s){
+    var d = $("ordDiag"); if (d) d.textContent = "диагностика: " + s;
+  }
   function loadOrders(){
     $("ordersList").innerHTML = "<p class='p'>Загрузка…</p>";
+    ordDiag("v31306b3 · запрос orders…");
     var ordDone = false;
     setTimeout(function(){
       if (!ordDone && $("ordersList").textContent.indexOf("Загрузка") >= 0){
@@ -711,6 +716,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         orders = [];
         $("ordersList").innerHTML = "<p class='p err'>Не загрузилось: " + esc(why(r.error)) + "</p>";
         $("ordStats").textContent = "Статистика недоступна: см. ошибку выше.";
+        ordDiag("v31306b3 · ОШИБКА: " + why(r.error));
         console.error("orders load error", r.error);
         return;
       }
@@ -721,6 +727,9 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         $("ordStats").innerHTML = "Всего заказов (за всё время): <b>0</b> (запрос вернулся без ошибки, но rows пустые).";
       }
       safeList("ordersList", renderOrders);
+      ordDiag("v31306b3 · строк=" + orders.length + " · фильтр=" + ordFilter
+        + " · поиск=" + (ordQuery || "—") + " · карточек="
+        + $("ordersList").querySelectorAll(".ad-item").length + " · вход=" + (myEmail || "нет"));
       // если вдруг отрисовка не вывела ни одной карточки — покажем сырые данные
       setTimeout(function(){
         var box = $("ordersList");
@@ -734,6 +743,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       orders = [];
       $("ordersList").innerHTML = "<p class='p err'>Ошибка запроса заказов: " + esc(String((e && e.message) || e)) + "</p>";
       $("ordStats").textContent = "Статистика недоступна.";
+      ordDiag("v31306b3 · исключение: " + String((e && e.message) || e));
       console.error("orders load exception", e);
     });
   }
