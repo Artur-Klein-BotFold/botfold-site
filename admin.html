@@ -254,6 +254,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         <p class="p">Оплаты приходят напрямую на твою карту. Доп. статус «Домен зарегистрирован» — для сайтов с доменами. Лишние или тестовые заявки удаляй кнопкой «Удалить» — восстановить их нельзя. Порядок статусов: оплата → подтверждение → работа → тест → готово.</p>
         <div class="ord-filters">
           <div class="ord-stats" id="ordStats">Загрузка…</div>
+          <button type="button" class="btn ghost" id="ordRefresh" style="margin-top:8px">Обновить список заказов</button>
           <div class="ord-tabs" id="ordTabs">
             <button type="button" class="ft on" data-f="all">Все</button>
             <button type="button" class="ft" data-f="Ожидает оплаты">Ожидают оплаты</button>
@@ -607,7 +608,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
   }
 
   function renderOrders(){
-    var box = $("ordersList"); box.innerHTML = "";
+    var box = $("ordersList"); if (!box) return; box.innerHTML = "";
     if (!orders.length){
       box.innerHTML = "<p class='p'>Заказов пока нет. Как только кто-то оформит заказ в конструкторе — он появится здесь.</p>";
       updateOrdStats();
@@ -616,20 +617,33 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     var list = orders.filter(function(o){
       if (ordFilter !== "all" && String(o.status||"") !== ordFilter) return false;
       if (ordQuery){
-        var hay = ((o.name||"") + " " + (o.phone||"") + " " + (o.email||"") + " " + (o.contact||"") + " " + (o.task||"") + " " + (o.options||"") + " " + (o.pkg||"")).toLowerCase();
+        var hay = ((o.name||"") + " " + (o.phone||"") + " " + (o.email||"") + " " + (o.contact||"") + " " + (o.task||"") + " " + (o.options||"") + " " + (o.pkg||"") + " " + (o.id||"")).toLowerCase();
         if (hay.indexOf(ordQuery) < 0) return false;
       }
       return true;
     });
-    updateOrdStats();
+    // Раньше при несовпадении статуса список становился пустым и заявки «пропадали».
+    // Теперь при нуле результата фильтр автоматически сбрасывается — заказы всегда видны.
+    var note = "";
     if (!list.length){
-      box.innerHTML = "<p class='p'>Ничего не найдено по фильтру «" + esc(ordFilter) + "» (всего заказов: " + orders.length + "). Нажми «Все» или очисти поиск.</p>";
+      note = "Фильтр «" + ordFilter + "»" + (ordQuery ? " и поиск «" + ordQuery + "»" : "")
+        + " не дали результатов — показаны все заказы (" + orders.length + ").";
+      ordFilter = "all"; ordQuery = "";
+      var si = $("ordSearch"); if (si) si.value = "";
+      document.querySelectorAll("#ordTabs .ft").forEach(function(x){
+        x.classList.toggle("on", x.getAttribute("data-f") === "all");
+      });
+      list = orders.slice(0);
+    }
+    updateOrdStats(list.length);
+    if (!list.length){
+      box.innerHTML = "<p class='p'>Заказов нет.</p>";
       return;
     }
     var info = document.createElement("p");
     info.className = "p";
-    info.style.marginBottom = "10px";
-    info.textContent = "Показано заказов: " + list.length + " из " + orders.length;
+    info.style.cssText = "margin-bottom:10px;" + (note ? "color:#ffcf6b;font-weight:600" : "");
+    info.textContent = (note ? "⚠ " + note + " " : "") + "Показано заказов: " + list.length + " из " + orders.length;
     box.appendChild(info);
     list.forEach(function(o){
       try{
@@ -672,12 +686,13 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       }
     });
   }
-  function updateOrdStats(){
+  function updateOrdStats(shown){
     var el = $("ordStats"); if (!el) return;
     if (orders.errorShown) return;
     var paid = ["Оплачен","В работе","На тесте","Домен зарегистрирован","Готов"], sum = 0, n = 0;
-    orders.forEach(function(o){ if (paid.indexOf(o.status) >= 0){ sum += +o.price || 0; n++; } });
-    el.innerHTML = "Всего заказов (за всё время): <b>" + orders.length + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
+    orders.forEach(function(o){ if (paid.indexOf(String(o.status||"")) >= 0){ sum += +o.price || 0; n++; } });
+    el.innerHTML = "Всего заказов (за всё время): <b>" + orders.length + "</b> · Показано: <b>"
+      + (shown == null ? orders.length : shown) + "</b> · Оплачено: <b>" + n + "</b> · Выручка: <b>" + fmtRub(sum) + "</b>";
   }
   function loadOrders(){
     $("ordersList").innerHTML = "<p class='p'>Загрузка…</p>";
@@ -784,6 +799,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       });
     }
   });
+  $("ordRefresh").addEventListener("click", function(){ loadOrders(); });
   $("ordTabs").addEventListener("click", function(e){
     var b = e.target.closest(".ft"); if (!b) return;
     document.querySelectorAll("#ordTabs .ft").forEach(function(x){ x.classList.remove("on"); });
