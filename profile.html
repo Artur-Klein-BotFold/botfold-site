@@ -97,6 +97,15 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 .fact{transition:border-color .25s,transform .25s}
 .fact:hover{border-color:rgba(124,92,255,.4);transform:translateX(3px)}
 @media (prefers-reduced-motion:reduce){.card,.p.ok,.p.err{animation:none}}
+/* вложенные карточки и поля */
+.card .card{background:rgba(255,255,255,.03);box-shadow:none;padding:20px 18px;margin-top:18px;backdrop-filter:none}
+select{color-scheme:dark}
+select option,select optgroup{background:#17112b;color:#eef1f7}
+@media (max-width:560px){
+  .oj-acts .btn,.oj-acts .oj-max{width:100%;justify-content:center}
+  .ord-steps{gap:2px}
+  .os{min-width:58px;font-size:.62rem}
+}
 
 /* ── Мои проекты ── */
 .proj-list{display:grid;gap:10px;margin-top:12px}
@@ -124,8 +133,17 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 @keyframes osPulse{0%,100%{box-shadow:0 0 0 3px rgba(34,229,193,.12)}50%{box-shadow:0 0 0 7px rgba(34,229,193,.05)}}
 .pj-st.urg{background:rgba(224,107,255,.14);color:#e59cff;border-color:rgba(224,107,255,.35)}
 @media (prefers-reduced-motion:reduce){.os.cur i{animation:none}}
-.oj-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
-.oj-chat{font-size:12.5px;padding:8px 14px;align-self:flex-start;margin-top:0}
+.oj-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+/* кнопки действий в заказах (классы совпадают с admin, но профиль имеет свой стиль) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;
+  font-weight:700;font-size:13px;padding:10px 16px;border-radius:12px;color:#fff;text-decoration:none;
+  background:linear-gradient(135deg,#2aabee,#7c5cff);transition:filter .2s,transform .2s,box-shadow .2s}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 10px 24px rgba(42,171,238,.22)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#d7dced;box-shadow:none}
+.btn.ghost:hover{border-color:rgba(42,171,238,.55);color:#fff;background:rgba(42,171,238,.1);filter:none}
+.oj-chat{font-size:12.5px;padding:9px 14px;align-self:flex-start;margin-top:0}
+.oj-max{font-size:12.5px;padding:9px 14px}
 </style>
 </head>
 <body>
@@ -405,7 +423,9 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
   });
   function loadMy(){
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(30).then(function(res){
+      if (res && res.error){ list.innerHTML='<p class="p err">Не удалось загрузить заказы: '+esc(res.error.message||'ошибка')+'</p>'; return; }
       var rows=(res&&res.data)||[];
+      list.innerHTML='';
       if(!rows.length){list.innerHTML='<div class="ord-empty"><p class="p">Заказов пока нет.</p><p class="ord-eh">Собери проект в конструкторе — статус заказа появится здесь автоматически.</p><a class="btn oeb" href="index.html#order">Собрать проект</a></div>';return;}
       rows.forEach(function(o){
         var d=document.createElement('div'); d.className='ord-item';
@@ -433,7 +453,6 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
   }
 
   /* ── ЧАТ С АРТУРОМ: отдельное окно (chat-widget.js) ── */
-  var myEmail = "";
   list.addEventListener('click', function(e){
     var pb = e.target.closest('button[data-paid]');
     if (pb){

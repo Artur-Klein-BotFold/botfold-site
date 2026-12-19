@@ -65,9 +65,9 @@ select{appearance:none; cursor:pointer}
 .bar{height:8px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden; margin:12px 0 4px}
 .bar i{display:block; height:100%; background:linear-gradient(90deg,#2aabee,#926eff); border-radius:99px; transition:width .4s}
 .env{color:var(--muted); font-size:12.5px; line-height:1.7; margin-top:16px; border-top:1px dashed var(--line); padding-top:14px}
-.ad-item{border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px}
-.ad-item .ttl{font-weight:700; font-size:14.5px; margin-bottom:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
-.ad-item .meta{color:var(--muted); font-size:13px; line-height:1.6}
+.st-item{border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:14px 16px; margin-bottom:10px;background:rgba(255,255,255,.03)}
+.st-item .ttl{font-weight:700; font-size:14.5px; margin-bottom:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.st-item .meta{color:var(--muted); font-size:13px; line-height:1.6; word-break:break-word}
 .acts{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
 .acts select{max-width:190px; font-size:13px; padding:7px 10px}
 @media (max-width:600px){ .card{padding:18px} }
@@ -329,7 +329,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
     var box = $("myBugs"); box.innerHTML = "";
     if (!myBugs.length){ box.innerHTML = "<p class='p'>Пока пусто. Нашёл что-то странное — опиши в форме выше.</p>"; return; }
     myBugs.forEach(function(b){
-      var d = document.createElement("div"); d.className = "ad-item";
+      var d = document.createElement("div"); d.className = "st-item";
       d.innerHTML = "<div class='ttl'>" + esc(b.title || "") + " <span class='badge " + (b.severity === "Критично" ? "b-bad" : (b.severity === "Серьёзно" ? "b-warn" : "b-info")) + "'>" + esc(b.severity || "") + "</span></div>"
         + "<div class='meta'>" + esc(b.page || "") + " · " + fmtDate(b.created_at) + " · статус: <b>" + esc(b.status || "Новый") + "</b></div>"
         + (b.steps ? "<div class='meta' style='white-space:pre-wrap; margin-top:6px'>" + esc(b.steps) + "</div>" : "");
@@ -370,7 +370,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
       var box = $("ordList"); box.innerHTML = "";
       if (!list.length){ box.innerHTML = "<p class='p'>Заказов пока нет.</p>"; return; }
       list.forEach(function(o){
-        var d = document.createElement("div"); d.className = "ad-item";
+        var d = document.createElement("div"); d.className = "st-item";
         d.innerHTML = "<div class='ttl'>" + esc(o.kind || o.pkg || "Заказ") + " <span class='badge b-info'>" + esc(o.status || "") + "</span></div>"
           + (o.price ? "<div class='meta'>" + fmtRub(o.price) + (o.days ? " · срок " + esc(String(o.days)) + " дн." : "") + "</div>" : "")
           + "<div class='meta'>" + esc(o.name || "") + (o.phone ? " · " + esc(o.phone) : "") + (o.email ? " · " + esc(o.email) : "") + " · " + fmtDate(o.created_at) + "</div>"

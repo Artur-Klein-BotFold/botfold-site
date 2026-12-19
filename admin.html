@@ -60,7 +60,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .search:focus{border-color:rgba(124,92,255,.6)}
 .badge{display:inline-block; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:700}
 .b-role{background:rgba(146,110,255,.16); color:#c3b1ff; border:1px solid rgba(146,110,255,.4)}
-.b-test{background:rgba(42,171,238,.14); color:#8fd0f5; border:1px solid rgba(42,171,238,.35)}
+.b-testrole{background:rgba(42,171,238,.14); color:#8fd0f5; border:1px solid rgba(42,171,238,.35)}
 .b-sev{background:rgba(255,107,107,.14); color:#ff9b9b; border:1px solid rgba(255,107,107,.35)}
 .rbtn{padding:5px 12px; font-size:11.5px; font-weight:600; border-radius:99px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.03); color:#c9cede; cursor:pointer; transition:.2s; font-family:inherit}
 .rbtn:hover{border-color:rgba(42,171,238,.5); color:#fff}
@@ -91,6 +91,13 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .msg{font-size:13.5px; margin-top:10px; min-height:18px}
 .hidden{display:none!important}
 .revcards{display:flex; flex-direction:column; gap:12px}
+.revc{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px}
+.revc .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.revc .who{font-weight:700;color:#eef1f7}
+.revc .role{font-size:.86rem;color:#a3acc2}
+.revc .stars{color:#ffc94d;font-size:14px;letter-spacing:1px}
+.revc .body{font-size:14px;line-height:1.65;color:#d8ddef;white-space:pre-wrap}
+.revc .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .revc{background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
 .revc .top{display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap}
 .revc .stars{color:#ffc94d; font-size:14px; letter-spacing:1px}
@@ -132,7 +139,10 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .ft.on{background:linear-gradient(135deg,#2aabee,#7c5cff); border-color:transparent; color:#fff; font-weight:700}
 .ft-search{width:100%; margin-top:10px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); border-radius:11px; padding:10px 14px; color:#fff; font:inherit; font-size:13.5px; outline:none}
 .ft-search:focus{border-color:rgba(42,171,238,.6)}
-.ord-price{color:#eef1f7; font-weight:700}
+.ord-price{color:#eef1f7 !important; font-weight:700}
+.f select, .f textarea, .f input, select, input, textarea{color-scheme:dark}
+.f select option, .f select optgroup{background:#17112b;color:#eef1f7}
+.ord-card .acts .btn{padding:8px 13px;font-size:12.5px}
 .badge.b-wait{background:rgba(255,209,102,.12); color:#ffd166; border-color:rgba(255,209,102,.35)}
 .badge.b-conf{background:rgba(255,138,76,.14); color:#ff9a5c; border-color:rgba(255,138,76,.4)}
 .badge.b-paid{background:rgba(34,229,193,.12); color:#22e5c1; border-color:rgba(34,229,193,.35)}
@@ -523,7 +533,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         + (p.duration ? "<div class='meta'>Длительность: " + esc(p.duration) + "</div>" : "")
         + "<div class='acts'><select data-id='" + esc(p.id) + "'>" + st + "</select>"
         + "<button type='button' class='btn ghost' data-pub='" + esc(p.id) + "'>" + (p.published ? "Скрыть с сайта" : "Опубликовать") + "</button>"
-        + "<button type='button' class='btn ghost' data-del='" + esc(p.id) + "'>Удалить</button></div>";
+        + "<button type='button' class='btn danger' data-del='" + esc(p.id) + "'>Удалить</button></div>";
       box.appendChild(d);
     });
   }
@@ -669,7 +679,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
         + (o.task ? "<div class='meta'><b>Задача:</b> «" + esc(o.task) + "»</div>" : "")
         + "<div class='acts'><select data-id='" + esc(String(o.id||"")) + "'>" + st + "</select>" + conf
         + "<button type='button' class='btn ghost' data-chat='" + esc(String(o.id||"")) + "'>Открыть чат</button>"
-        + "<button type='button' class='btn ghost' data-del='" + esc(String(o.id||"")) + "'>Удалить</button></div>";
+        + "<button type='button' class='btn danger' data-del='" + esc(String(o.id||"")) + "'>Удалить</button></div>";
         box.appendChild(d);
       }catch(err){
         console.error("order render error", err, o);
@@ -795,7 +805,7 @@ select option,select optgroup{background:#17112b;color:#eef1f7}
   function roleCell(u){
     var r = rolesMap[u.id];
     if (r === "admin") return "<span class='badge b-role'>админ</span>";
-    if (r === "tester") return "<span class='badge b-test'>тестировщик</span>"
+    if (r === "tester") return "<span class='badge b-testrole'>тестировщик</span>"
       + "<div style='margin-top:6px'><button type='button' class='rbtn danger' data-untester='" + u.id + "'>Снять роль</button></div>";
     return "<button type='button' class='rbtn' data-settester='" + u.id + "'>Сделать тестировщиком</button>";
   }
