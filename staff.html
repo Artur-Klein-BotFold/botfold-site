@@ -25,7 +25,7 @@ body::after{ content:""; position:fixed; inset:0; z-index:0; opacity:.5; pointer
 .topline{position:fixed; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,#2aabee,#926eff,#e06bff); z-index:5}
 .wrap{position:relative; z-index:1; width:100%; max-width:900px}
 .brand{display:flex; align-items:center; gap:12px; margin-bottom:22px}
-.brand b{font-family:'Unbounded'; font-size:22px; letter-spacing:.3px}
+.brand b{font-family:'Unbounded'; font-size:22px; letter-spacing:.3px; min-width:0; overflow-wrap:anywhere}
 .brand b em{font-style:normal; background:linear-gradient(135deg,#2aabee,#926eff); -webkit-background-clip:text; background-clip:text; color:transparent}
 .brand .tag{color:var(--muted); font-size:12.5px; border:1px solid var(--line); padding:4px 10px; border-radius:99px}
 .hidden{display:none !important}
@@ -37,7 +37,7 @@ body::after{ content:""; position:fixed; inset:0; z-index:0; opacity:.5; pointer
 .tabs button{ border:1px solid var(--line); background:rgba(255,255,255,.03); color:#c9cede; font:inherit; font-size:13px; font-weight:600; padding:9px 16px; border-radius:99px; cursor:pointer; transition:.2s }
 .tabs button:hover{border-color:rgba(42,171,238,.5); color:#fff}
 .tabs button.on{background:linear-gradient(135deg,#2aabee,#926eff); border-color:transparent; color:#fff}
-.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; cursor:pointer; font:inherit; font-weight:700; font-size:14px; padding:12px 22px; border-radius:14px; color:#fff; background:linear-gradient(135deg,#2aabee,#926eff); transition:.2s; text-decoration:none}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; cursor:pointer; font:inherit; font-weight:700; font-size:14px; padding:12px 22px; border-radius:14px; color:#fff; max-width:100%; white-space:normal; text-align:center; background:linear-gradient(135deg,#2aabee,#926eff); transition:.2s; text-decoration:none}
 .btn:hover{filter:brightness(1.1)}
 .btn.ghost{background:rgba(255,255,255,.04); border:1px solid var(--line); color:#c9cede}
 .btn.ghost:hover{border-color:rgba(42,171,238,.5); color:#fff}
@@ -70,9 +70,25 @@ select{appearance:none; cursor:pointer}
 .st-item .meta{color:var(--muted); font-size:13px; line-height:1.6; word-break:break-word}
 .acts{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
 .acts select{max-width:190px; font-size:13px; padding:7px 10px}
-@media (max-width:600px){ .card{padding:18px} }
+@media (max-width:600px){
+  .card{padding:18px 14px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .tabs button{flex:0 0 auto;white-space:nowrap}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:520px}
+  .btnline{flex-direction:column;align-items:stretch}
+  .btnline .btn,.btnline a.btn,button.btn{width:100%;justify-content:center}
+  .acts{flex-direction:column;align-items:stretch}
+  .acts select,.acts .btn{width:100%;max-width:none}
+  input,textarea,select{font-size:16px}
+}
+@media (max-width:420px){ .brand b{font-size:18px} .h{font-size:17px} }
 select{color-scheme:dark}
 select option,select optgroup{background:#17112b;color:#eef1f7}
+
+@media (pointer:coarse) and (max-width: 767px){
+  .card,.bcard,.box,.msg,.modal,.stat,.pay-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 </style>
 </head>
 <body>

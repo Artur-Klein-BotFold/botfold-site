@@ -116,7 +116,8 @@ input,select,textarea{color-scheme:dark}
 .foot{color:var(--muted); font-size:12.5px; text-align:center; margin-top:22px; line-height:1.6}
 .foot a{color:#7fc6ff; text-decoration:none}
 .foot a:hover{text-decoration:underline}
-@media (max-width:480px){ .card{padding:22px 18px 24px} .otp input{max-width:44px} }
+@media (max-width:480px){ .card{padding:22px 18px 24px} .otp{gap:6px} .otp input{max-width:44px;font-size:18px;padding:12px 0} }
+@media (max-width:380px){ .otp{gap:4px} .otp input{max-width:40px;font-size:16px;padding:10px 0} .brand b{font-size:22px} .title{font-size:22px} }
 
 /* ── 10.0 UI-refresh: анимации и фокус ── */
 @keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
@@ -138,6 +139,10 @@ input,select,textarea{color-scheme:dark}
 .tabs button,.seg button{will-change:transform}
 @media (prefers-reduced-motion:reduce){.card,.msg.on{animation:none;opacity:1;transform:none}.card.shake{animation:none}.otp-cell.filled{animation:none}}
 
+
+@media (pointer:coarse) and (max-width: 767px){
+  .card,.bcard,.box,.msg,.modal,.stat,.pay-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 </style>
 </head>
 <body>

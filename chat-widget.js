@@ -9,7 +9,7 @@
   var CSS = `
   .bfc-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
     background:rgba(6,8,22,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    animation:bfcFade .22s ease both;padding:12px;box-sizing:border-box;font-family:inherit}
+    animation:bfcFade .22s ease both;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:inherit;overscroll-behavior:contain}
   .bfc-win{width:min(690px,96vw);height:min(780px,92vh);display:flex;flex-direction:column;overflow:hidden;
     border-radius:24px;border:1px solid rgba(255,255,255,.18);
     background:linear-gradient(158deg,rgba(38,30,72,.97),rgba(12,14,30,.98));
@@ -59,13 +59,13 @@
   .bfc-foot{flex:0 0 auto;padding:12px 14px 10px;border-top:1px solid rgba(255,255,255,.09);
     background:linear-gradient(0deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
   .bfc-compose{display:flex;align-items:center;gap:8px}
-  .bfc-input{flex:1;min-width:0;box-sizing:border-box;padding:12px 15px;border-radius:15px;color:#eef1f7;font:inherit;
+  .bfc-input{flex:1;min-width:0;box-sizing:border-box;padding:12px 15px;border-radius:15px;color:#eef1f7;font:inherit;font-size:16px;
     background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);outline:none;
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .bfc-input::placeholder{color:#7a84a3}
   .bfc-input:focus{border-color:rgba(42,171,238,.65);box-shadow:0 0 0 3px rgba(42,171,238,.13)}
   .bfc-mic,.bfc-send,.bfc-cancel,.bfc-stop{border:1px solid rgba(255,255,255,.18);cursor:pointer;
-    border-radius:14px;height:44px;padding:0 15px;font:inherit;color:#fff;transition:.2s;white-space:nowrap}
+    border-radius:14px;height:44px;padding:0 15px;font:inherit;color:#fff;transition:.2s;white-space:nowrap;flex:0 0 auto}
   .bfc-mic{width:44px;padding:0;font-size:18px;background:rgba(255,255,255,.09);
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .bfc-mic:hover{background:rgba(255,255,255,.2)}
@@ -73,18 +73,36 @@
     animation:bfcFlow 8s linear infinite;font-weight:700}
   .bfc-send:hover{filter:brightness(1.12);transform:translateY(-1px)}
   .bfc-hint{font-size:11px;color:#78819e;margin-top:7px;text-align:center}
-  .bfc-rec{display:flex;align-items:center;gap:9px}
+  .bfc-rec{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .bfc-dot{width:11px;height:11px;border-radius:50%;background:#ff5f6d;box-shadow:0 0 0 0 rgba(255,95,109,.6);
-    animation:bfcPulse 1.1s infinite}
+    animation:bfcPulse 1.1s infinite;flex:0 0 auto}
   @keyframes bfcPulse{70%{box-shadow:0 0 0 9px rgba(255,95,109,0)}100%{box-shadow:0 0 0 0 rgba(255,95,109,0)}}
   .bfc-rectime{font-variant-numeric:tabular-nums;font-weight:700;color:#ffb3ba}
-  .bfc-rechint{flex:1;font-size:12px;color:#aeb6cf}
+  .bfc-rechint{flex:1;font-size:12px;color:#aeb6cf;min-width:90px}
   .bfc-cancel{background:rgba(255,255,255,.07)}
   .bfc-stop{background:linear-gradient(120deg,#ff5f6d,#ff8a5b);font-weight:700}
   @media (max-width:560px){
-    .bfc-win{height:94vh;border-radius:18px}
-    .bfc-m{max-width:88%}
-    .bfc-audio{min-width:180px}
+    .bfc-overlay{padding:6px;align-items:flex-end}
+    .bfc-win{width:100%;max-width:100%;height:min(92dvh,820px);border-radius:20px 20px 12px 12px}
+    .bfc-head{padding:14px 14px}
+    .bfc-avatar{width:40px;height:40px;flex-basis:40px;font-size:18px}
+    .bfc-title{font-size:15px}
+    .bfc-msgs{padding:14px 12px}
+    .bfc-m{max-width:90%;font-size:14px}
+    .bfc-audio{min-width:0;width:100%;flex-wrap:wrap}
+    .bfc-audio audio{width:100%;min-width:0}
+    .bfc-compose{gap:6px}
+    .bfc-send{padding:0 12px;font-size:14px}
+    .bfc-send .bfc-send-label{display:none}
+    .bfc-foot{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  }
+  @media (max-width:400px){
+    .bfc-send{width:44px;padding:0;justify-content:center}
+    .bfc-hint{display:none}
+  }
+  @media (pointer:coarse) and (max-width: 760px){
+    .bfc-overlay,.bfc-win,.bfc-input,.bfc-mic{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+    .bfc-win{background:#151b2e}
   }
   @media (prefers-reduced-motion:reduce){.bfc-overlay,.bfc-win,.bfc-m,.bfc-head,.bfc-mine,.bfc-send,.bfc-dot{animation:none}}
   `;
@@ -164,7 +182,7 @@
           '<div class="bfc-compose">' +
             '<button type="button" class="bfc-mic" title="Голосовое сообщение (до 60 сек)">🎤</button>' +
             '<input class="bfc-input" type="text" maxlength="2000" placeholder="Напиши сообщение…">' +
-            '<button type="button" class="bfc-send" title="Отправить">➤ Отправить</button>' +
+            '<button type="button" class="bfc-send" title="Отправить">➤<span class="bfc-send-label"> Отправить</span></button>' +
           "</div>" +
           '<div class="bfc-rec" style="display:none">' +
             '<span class="bfc-dot"></span><span class="bfc-rectime">0:00</span>' +

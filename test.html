@@ -17,7 +17,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0b0817;--panel:rgba(22,17,38,.72);--line:rgba(255,255,255,.09);--txt:#eef1f7;--muted:#a3acc2;--ok:#3ddc84;--bad:#ff5c7a;--warn:#ffb84d}
-html,body{height:100%}
+html,body{overflow-x:hidden;height:100%}
 body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;position:relative;overflow-x:auto}
 body::before{content:'';position:fixed;inset:0;z-index:0;opacity:.5;pointer-events:none;background:radial-gradient(420px 680px at 18% -8%,rgba(42,171,238,.16),transparent 60%),radial-gradient(520px 760px at 86% 110%,rgba(124,92,255,.18),transparent 62%),radial-gradient(260px 420px at 70% 20%,rgba(224,107,255,.07),transparent 70%)}
 .wrap{position:relative;z-index:1;width:100%;max-width:760px}
@@ -49,6 +49,17 @@ button.ghost{background:none;border:1px solid var(--line);box-shadow:none;color:
 button:disabled{opacity:.55;cursor:default;transform:none}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
 .foot a{color:#7cc4ff;text-decoration:none}
+@media (max-width:640px){
+  body{padding:14px}
+  .card{padding:22px 16px;border-radius:18px}
+  h1{font-size:20px}
+  .brand{flex-wrap:wrap}
+  .row{align-items:flex-start;flex-wrap:wrap;min-width:0}
+  .row .name{min-width:0;overflow-wrap:anywhere}
+  .row .note{margin-left:22px;max-width:100%;text-align:left;width:100%;overflow-wrap:anywhere}
+  .actions{flex-direction:column}
+  button{min-width:0;width:100%}
+}
 </style>
 </head>
 <body>

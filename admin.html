@@ -15,7 +15,7 @@
   --bg:#0b0817; --panel:rgba(22,17,38,.72); --line:rgba(255,255,255,.09);
   --txt:#eef1f7; --muted:#a3acc2;
 }
-body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+body{overflow-x:hidden;font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   background:var(--bg); color:var(--txt); min-height:100vh; padding:24px; position:relative}
 body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
   background:
@@ -28,7 +28,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 .wrap{position:relative; z-index:1; max-width:980px; margin:0 auto; padding-top:26px}
 .brand{display:flex; align-items:center; gap:10px; margin-bottom:24px}
 .brand img{width:36px; height:36px; border-radius:10px}
-.brand b{font-family:'Unbounded',sans-serif; font-size:19px}
+.brand b{font-family:'Unbounded',sans-serif; font-size:19px; min-width:0; overflow-wrap:anywhere}
 .brand b em{font-style:normal; background:linear-gradient(90deg,#2aabee,#7c5cff,#e06bff,#2aabee);
   background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:flow 8s linear infinite}
 .brand .tag{margin-left:auto; color:var(--muted); font-size:13px}
@@ -74,7 +74,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .f input:focus,.f textarea:focus{border-color:rgba(124,92,255,.6); box-shadow:0 0 0 3px rgba(42,171,238,.16)}
 .f textarea{resize:vertical; min-height:96px}
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
-.btn{border:0; background:linear-gradient(135deg,#2aabee,#7c5cff); color:#fff; font:inherit; font-weight:700;
+.btn{max-width:100%; white-space:normal; text-align:center; border:0; background:linear-gradient(135deg,#2aabee,#7c5cff); color:#fff; font:inherit; font-weight:700;
   font-size:13.5px; padding:10px 18px; border-radius:11px; cursor:pointer;
   transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, filter .25s}
 .btn:hover{filter:brightness(1.12); transform:translateY(-2px); box-shadow:0 10px 26px rgba(42,171,238,.22)}
@@ -105,7 +105,8 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .revc .role{color:var(--muted); font-size:12.5px}
 .revc .body{font-size:14px; line-height:1.6; color:#dde3ef}
 .revc .acts{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
-@media (max-width:640px){ .grid2{grid-template-columns:1fr} .card{padding:18px 14px} }
+@media (max-width:640px){ .grid2{grid-template-columns:1fr} .card{padding:18px 14px} .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .stat{padding:14px 10px} .stat .n{font-size:1.6rem} .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch} table{min-width:560px} .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px} .tabs button{flex:0 0 auto} .ord-filters{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px} .ft{flex:0 0 auto;white-space:nowrap} .ord-card .acts{flex-direction:column;align-items:stretch} .ord-card .acts select,.ord-card .acts .btn{width:100%} .form-row input,.form-row select,.form-row textarea,.search{font-size:16px} }
+@media (max-width:420px){ .wrap{padding:0} .brand b{font-size:18px} .h{font-size:17px} .stats{grid-template-columns:1fr 1fr} }
 @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .anim{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes msgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
@@ -155,6 +156,10 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 @media (max-width:640px){.form-2{grid-template-columns:1fr}}
 select{color-scheme:dark}
 select option,select optgroup{background:#17112b;color:#eef1f7}
+
+@media (pointer:coarse) and (max-width: 767px){
+  .card,.bcard,.box,.msg,.modal,.stat,.pay-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 </style>
 </head>
 <body>
