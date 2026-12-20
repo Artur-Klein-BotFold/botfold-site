@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Админка — BotFold (v5)</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,7 +16,7 @@
   --txt:#eef1f7; --muted:#a3acc2;
 }
 body{overflow-x:hidden;font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  background:var(--bg); color:var(--txt); min-height:100vh; padding:24px; position:relative}
+  background:var(--bg); color:var(--txt); min-height:100vh; padding:24px 24px max(40px, env(safe-area-inset-bottom, 0px)); position:relative}
 body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
   background:
     radial-gradient(680px 420px at 18% -8%, rgba(42,171,238,.16), transparent 60%),
@@ -105,7 +105,7 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 .revc .role{color:var(--muted); font-size:12.5px}
 .revc .body{font-size:14px; line-height:1.6; color:#dde3ef}
 .revc .acts{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
-@media (max-width:640px){ .grid2{grid-template-columns:1fr} .card{padding:18px 14px} .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .stat{padding:14px 10px} .stat .n{font-size:1.6rem} .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch} table{min-width:560px} .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px} .tabs button{flex:0 0 auto} .ord-filters{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px} .ft{flex:0 0 auto;white-space:nowrap} .ord-card .acts{flex-direction:column;align-items:stretch} .ord-card .acts select,.ord-card .acts .btn{width:100%} .form-row input,.form-row select,.form-row textarea,.search{font-size:16px} }
+@media (max-width:640px){ .grid2{grid-template-columns:1fr} .card{padding:18px 14px} .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .stat{padding:14px 10px} .stat .n{font-size:1.6rem} .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch} table{min-width:520px} .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px} .tabs button{flex:0 0 auto} .ord-filters{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px} .ft{flex:0 0 auto;white-space:nowrap} .ord-card .acts{flex-direction:column;align-items:stretch} .ord-card .acts select,.ord-card .acts .btn{width:100%} .form-row input,.form-row select,.form-row textarea,.search{font-size:16px} }
 @media (max-width:420px){ .wrap{padding:0} .brand b{font-size:18px} .h{font-size:17px} .stats{grid-template-columns:1fr 1fr} }
 @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .anim{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}

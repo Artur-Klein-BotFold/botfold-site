@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BotFold — Сайты и Telegram-боты под ключ</title>
 <meta name="description" content="Создание сайтов и Telegram-ботов под ключ: лендинги, заявки, оплата, интеграции, рассылки. Честная цена, запуск по смете.">
 <meta property="og:type" content="website">
@@ -65,12 +65,13 @@ body{
 }
 ::selection{background:rgba(42,171,238,.35);color:#fff}
 img,svg{display:block}
-a{color:inherit;text-decoration:none}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 ul{list-style:none}
 h1,h2,h3{font-family:var(--font-h);font-weight:600;line-height:1.15;letter-spacing:-.01em}
 .container{width:min(1160px,92%);margin:0 auto}
-section{padding:110px 0;position:relative;scroll-margin-top:90px}
+section{padding:110px 0;position:relative;scroll-margin-top:92px;overflow:clip}
 section:last-of-type{padding-bottom:60px}
 
 /* scrollbar */
@@ -134,13 +135,13 @@ header.scrolled{padding:10px 0;background:rgba(7,8,15,.72);backdrop-filter:blur(
 @media (max-width:1160px){.nav-links a{padding:8px 10px;font-size:.82rem}.btn-sm{padding:9px 14px}}
 .nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--surface-2)}
 .nav-cta{display:flex;gap:10px;align-items:center}
-.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--border);position:relative;z-index:96}
+.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--border);position:relative;z-index:96;flex:0 0 44px;background:rgba(255,255,255,.03)}
 .burger span{position:absolute;left:11px;width:22px;height:2px;background:var(--text);border-radius:2px;transition:.35s}
 .burger span:nth-child(1){top:15px}.burger span:nth-child(2){top:21px}.burger span:nth-child(3){top:27px}
 .burger.open span:nth-child(1){top:21px;transform:rotate(45deg)}
 .burger.open span:nth-child(2){opacity:0}
 .burger.open span:nth-child(3){top:21px;transform:rotate(-45deg)}
-#mobile-menu{position:fixed;inset:0;z-index:70;background:rgba(7,8,15,.97);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;opacity:0;visibility:hidden;transition:.4s;overflow-y:auto;padding:96px 20px calc(28px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#mobile-menu{position:fixed;inset:0;z-index:70;background:rgba(7,8,15,.97);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;opacity:0;visibility:hidden;transition:.4s;overflow-y:auto;padding:92px 20px calc(28px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #mobile-menu.open{opacity:1;visibility:visible}
 #mobile-menu a{font-family:var(--font-h);font-size:1.15rem;padding:12px 18px;color:var(--muted);transition:.3s;text-align:center;max-width:100%}
 #mobile-menu a#navAuthBtnMobile{display:inline-flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 22px;font-size:1rem;margin-top:4px}
@@ -419,7 +420,8 @@ footer{border-top:1px solid var(--border);padding:44px 0 36px}
   section{padding:72px 0}
   .nav-links,.nav-cta .btn{display:none}
   .nav-cta #navAuthBtn{display:inline-flex}
-  .burger{display:block}
+  .nav-cta{gap:8px;min-width:0;flex-shrink:0}
+  .burger{display:block;flex:0 0 44px}
   .grid-3,.grid-2,.price-grid{grid-template-columns:1fr}
   .hero{padding-top:112px;padding-bottom:56px}
   .hero h1{font-size:clamp(1.75rem,8vw,2.5rem);line-height:1.14}
@@ -435,9 +437,11 @@ footer{border-top:1px solid var(--border);padding:44px 0 36px}
 @media(max-width:560px){
   .container{width:min(1160px,calc(100% - 28px))}
   .nav-cta .btn{padding:10px 14px;font-size:.82rem}
-  #navAuthBtn{padding:9px 12px;font-size:.78rem;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #navAuthBtn{padding:9px 12px;font-size:.78rem;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:rgba(42,171,238,.35);background:rgba(42,171,238,.10);color:#fff}
+  .nav-cta .btn-primary.btn-sm{display:none!important}
+  .nav-cta{gap:6px}
   .brand-logo{width:34px;height:34px}
-  .brand-name{font-size:1rem}
+  .brand-name{font-size:.96rem;max-width:28vw}
   .nav{padding:10px 0;gap:8px}
   .phone3d,.phone-stage,.hero-art{max-width:100%}
   section{padding:56px 0}
@@ -466,11 +470,23 @@ footer{border-top:1px solid var(--border);padding:44px 0 36px}
   .order-card{min-width:0}
   .hero-tags span{width:100%;justify-content:flex-start}
   .kicker{font-size:.72rem;padding:7px 14px}
-  .toast{max-width:calc(100vw - 28px);font-size:.86rem;padding:11px 14px}
+  .toast{max-width:calc(100% - 28px);font-size:.86rem;padding:11px 14px}
   .field input,.field textarea,.field select,.ctz-field input,.ctz-field textarea,.ctz-field select{font-size:16px}
   .pay-card span{word-break:break-word;overflow-wrap:anywhere}
   .foot-links{flex-wrap:wrap;justify-content:center;gap:10px 14px}
-  .brand-name{font-size:1.1rem}
+  .brand-name{font-size:1rem}
+  .about-card{padding:20px 16px}
+  .about-grid{gap:18px}
+  .faq-q{padding:18px 16px;font-size:.95rem;gap:12px}
+  .faq-a-inner{padding:0 16px 18px;font-size:.92rem}
+  .svc-card,.price-card,.proj-card,.order-card{border-radius:20px}
+  .modal-close{width:40px;height:40px}
+  .form-note{font-size:.84rem}
+  .contact-row{padding:14px 14px}
+  .contact-row > div{min-width:0;overflow-wrap:anywhere}
+  .nav-cta{gap:8px}
+  .pm-qr-wrap{max-width:100%}
+  .qr-img{max-width:100%;height:auto}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -859,7 +875,7 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
 
 
 @media (max-width: 767px) and (pointer: coarse){
-  #site-header,#mobile-menu{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(7,8,15,.97)!important}
+  header,#site-header,#mobile-menu,header.scrolled{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(7,8,15,.97)!important}
   .card,.price-card,.order-card,.summary,.pay-card,.ctz-sec,.lead-form,.estimator,.rev-soon,.proj-card,.faq-item,.pay-modal,.mm-cta,.hero-card,.glass,.glass-soft,.pill,.kicker,.svc-group,.svc-item,.about-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .card,.price-card,.order-card,.summary,.pay-card,.ctz-sec,.lead-form,.estimator,.rev-soon,.proj-card,.faq-item,.svc-group,.svc-item{box-shadow:0 8px 22px rgba(0,0,0,.18)}
   .btn-primary,.btn-ghost,.ctz-type-btn,.ctz-opt,.pm-tab,.pm-copy,.cs-paybtn,.card,.svc-card,.price-card,.proj-card,.svc-item,.faq-item,.pay-card{transition:none}
@@ -867,6 +883,8 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
   .marquee-track{animation-duration:45s}
   .hero-title .gr,.brand-name .gr{animation:none!important;background-size:100% 100%!important}
 }
+
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(42,171,238,.85);outline-offset:2px}
 </style>
 <style>
 /* ── 11.0 конструктор заказа ── */
@@ -912,7 +930,7 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
 .ctz-pay svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
 /* модалка оплаты */
 .modal-back[hidden]{display:none!important}
-.modal-back{position:fixed;inset:0;z-index:999;background:rgba(4,5,10,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;animation:msgIn .25s ease}
+.modal-back{position:fixed;inset:0;z-index:999;background:rgba(4,5,10,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;animation:msgIn .25s ease;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pay-modal{width:min(460px,100%);background:linear-gradient(165deg,#0d1022,#0a0c16);border:1px solid rgba(124,92,255,.4);border-radius:22px;padding:22px;box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04) inset;animation:cardIn .4s cubic-bezier(.34,1.3,.5,1)}
 .pm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .pm-head h3{margin:0;font-family:var(--font-h);font-size:1.05rem}
@@ -1016,7 +1034,7 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
       <a href="#contacts">Контакты</a>
     </nav>
     <div class="nav-cta">
-      <a id="navAuthBtn" href="auth.html" class="btn btn-ghost btn-sm">Войти</a>
+      <a id="navAuthBtn" href="auth.html" class="btn btn-ghost btn-sm" title="Войти или зарегистрироваться">Войти</a>
       <a href="#" class="btn btn-primary btn-sm" data-contact="max">
         <img class="bico-svg" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjExMiAxMTIgNzc3IDc3NyI+PHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNTA4LjIxMSA4NzguMzI4Yy03NS4wMDcgMC0xMDkuODY0LTEwLjk1LTE3MC40NTMtNTQuNzUtMzguMzI1IDQ5LjI3NS0xNTkuNjg2IDg3Ljc4My0xNjQuOTc5IDIxLjkgMC00OS40NTYtMTAuOTUtOTEuMjQ4LTIzLjM2LTEzNi44NzMtMTQuNzgyLTU2LjIxLTMxLjU3Mi0xMTguODA3LTMxLjU3Mi0yMDkuNTA4IDAtMjE2LjYyNiAxNzcuNzU0LTM3OS41OTcgMzg4LjM1Ny0zNzkuNTk3IDIxMC43ODUgMCAzNzUuOTQ3IDE3MS4wMDEgMzc1Ljk0NyAzODEuNjA0LjcwNyAyMDcuMzQ2LTE2Ni41OTUgMzc2LjExOC0zNzMuOTQgMzc3LjIyNG0zLjEwMy01NzEuNTg1Yy0xMDIuNTY0LTUuMjkyLTE4Mi40OTkgNjUuNy0yMDAuMjAxIDE3Ny4wMjQtMTQuNiA5Mi4xNjIgMTEuMzE1IDIwNC4zOTggMzMuMzk3IDIxMC4yMzggMTAuNTg1IDIuNTU1IDM3LjIzLTE4Ljk4IDUzLjgzNy0zNS41ODdhMTg5LjggMTg5LjggMCAwIDAgOTIuNzEgMzMuMDMyYzEwNi4yNzMgNS4xMTIgMTk3LjA4LTc1Ljc5NCAyMDQuMjE1LTE4MS45NSA0LjE1NC0xMDYuMzgyLTc3LjY3LTE5Ni40ODYtMTgzLjk1OC0yMDIuNTc0WiIvPjwvc3ZnPg==" alt="">Написать в MAX
       </a>
@@ -1028,8 +1046,11 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
 <div id="mobile-menu">
   <a href="#services">Услуги</a>
   <a href="#price">Стоимость</a>
+  <a href="#order">Заказать</a>
   <a href="#process">Как работаем</a>
   <a href="#faq">Вопросы</a>
+  <a href="#reviews">Отзывы</a>
+  <a href="#projects">Проекты</a>
   <a href="#contacts">Контакты</a>
   <a id="navAuthBtnMobile" href="auth.html" class="mm-link">Войти / Профиль</a>
   <a href="#" class="btn btn-primary mm-cta" data-contact="max">
@@ -1678,8 +1699,11 @@ toTop.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 
 /* бургер */
 const burger=document.getElementById('burger'),mm=document.getElementById('mobile-menu');
-burger.onclick=()=>{burger.classList.toggle('open');mm.classList.toggle('open')};
-mm.querySelectorAll('a').forEach(a=>a.onclick=()=>{burger.classList.remove('open');mm.classList.remove('open')});
+burger.onclick=()=>{const open=!mm.classList.contains('open');burger.classList.toggle('open',open);mm.classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';};
+mm.querySelectorAll('a').forEach(a=>a.onclick=()=>{burger.classList.remove('open');mm.classList.remove('open');document.body.style.overflow='';});
+window.addEventListener('resize',()=>{ if(window.innerWidth>760){ burger.classList.remove('open'); mm.classList.remove('open'); document.body.style.overflow=''; } });
+mm.addEventListener('click',e=>{ if(e.target===mm){ burger.classList.remove('open'); mm.classList.remove('open'); document.body.style.overflow=''; } });
+window.addEventListener('keydown',e=>{ if(e.key==='Escape'){ burger.classList.remove('open'); mm.classList.remove('open'); document.body.style.overflow=''; } });
 
 /* кастомный курсор 10.0: инерционное кольцо + точка + пульс клика */
 const cur=document.getElementById('cursor');
@@ -2075,16 +2099,16 @@ document.getElementById('year').textContent=new Date().getFullYear();
   var sb = null;
   try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
     function guest(){
-    if (btn){ btn.textContent = "Войти"; btn.href = "auth.html"; }
-    if (btnM){ btnM.textContent = "Войти / Профиль"; btnM.href = "auth.html"; }
+    if (btn){ btn.textContent = "Войти"; btn.href = "auth.html"; btn.title = "Войти или зарегистрироваться"; }
+    if (btnM){ btnM.textContent = "Войти / Профиль"; btnM.href = "auth.html"; btnM.title = ""; }
   }
   function setUser(u){
     var md = (u && u.user_metadata) || {};
     var mail = (u && u.email) || "";
     var name = ((md.first_name || "") + (md.last_name ? " " + md.last_name : "")).trim();
     var label = name || mail || "Профиль";
-    if (btn){ btn.textContent = label; btn.href = "profile.html"; }
-    if (btnM){ btnM.textContent = "Мой профиль"; btnM.href = "profile.html"; }
+    if (btn){ btn.textContent = label; btn.href = "profile.html"; btn.title = mail || label; }
+    if (btnM){ btnM.textContent = "Личный кабинет"; btnM.href = "profile.html"; btnM.title = mail || label; }
   }
   if (sb) {
     sb.auth.getSession().then(function(r){

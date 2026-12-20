@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Профиль — BotFold</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -14,7 +14,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{ --bg:#0b0817; --panel:rgba(22,17,38,.72); --line:rgba(255,255,255,.09); --txt:#eef1f7; --muted:#a3acc2; }
-body{overflow-x:hidden; font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; padding:24px; position:relative; }
+body{overflow-x:hidden; font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; padding:24px 24px max(40px, env(safe-area-inset-bottom, 0px)); position:relative; }
 body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
   background:
     radial-gradient(680px 420px at 18% -8%, rgba(42,171,238,.16), transparent 60%),
@@ -32,7 +32,7 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
   padding:30px; backdrop-filter:blur(24px) saturate(1.8); -webkit-backdrop-filter:blur(24px) saturate(1.8);
   box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.09)}
 .who{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:22px}
-.who span{color:var(--muted); font-size:14px}
+.who span{color:var(--muted); font-size:14px; overflow-wrap:anywhere; min-width:0}
 .who span b{color:var(--txt)}
 .who-actions{display:flex; gap:10px; align-items:center; margin-left:auto}
 .out{border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--txt);
@@ -78,6 +78,8 @@ body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none
 .ok{color:#7ee2a8}
 .err{color:#ff8d8d}
 @media (max-width:560px){
+  .who .btn{width:100%}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;width:100%}
   .grid2{grid-template-columns:1fr}
   .who{flex-direction:column;align-items:flex-start}
   .who span{margin-right:0}
