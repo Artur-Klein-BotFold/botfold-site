@@ -966,9 +966,77 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
 @media (prefers-reduced-motion:reduce){.cs-total b.pop{animation:none}.modal-back,.pay-modal{animation:none}}
 
 .qr-img{width:min(220px,100%);height:auto;aspect-ratio:1;border-radius:14px;background:#fff;padding:10px;display:block;margin:0 auto}
+
+/* ═══ БОЛЬШОЙ ВИЗУАЛЬНЫЙ АПДЕЙТ ═══ */
+.read-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:120;background:linear-gradient(90deg,var(--c1),var(--c2) 55%,#e06bff);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.hero-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);color:#dfe7ff;font-size:.84rem;font-weight:600;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero-badge i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c3));box-shadow:0 0 0 4px rgba(42,171,238,.10);flex:none}
+.hero-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px;max-width:780px}
+.proof-card{padding:16px 16px 15px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.proof-card b{display:block;font-family:var(--font-h);font-size:1rem;margin-bottom:4px;color:#fff}
+.proof-card span{display:block;font-size:.84rem;color:var(--muted);line-height:1.55}
+.proof-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;margin-bottom:10px;background:rgba(42,171,238,.12);border:1px solid rgba(42,171,238,.2);color:#8fd8ff}
+.proof-icon svg{width:18px;height:18px}
+.stat{position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;inset:-1px;background:radial-gradient(220px circle at 20% 0%,rgba(42,171,238,.18),transparent 55%);pointer-events:none}
+.stat b{font-size:clamp(1.5rem,3.2vw,2.1rem)}
+.section-head .kicker{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.trust-strip{padding:0 0 10px}
+.trust-strip-inner{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px 22px;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 40px rgba(0,0,0,.16)}
+.trust-strip-inner .t-title{font-family:var(--font-h);font-weight:700;font-size:1rem;color:#fff;max-width:520px}
+.trust-pills{display:flex;gap:10px;flex-wrap:wrap}
+.trust-pill{padding:9px 14px;border-radius:999px;font-size:.82rem;font-weight:700;color:#d8e3ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.trust-pill span{color:var(--c3);margin-right:6px}
+.value-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.value-card{padding:26px 22px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px rgba(0,0,0,.16);transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.value-card:hover{transform:translateY(-6px);border-color:rgba(42,171,238,.28);box-shadow:0 24px 50px rgba(0,0,0,.24)}
+.value-card .v-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;margin-bottom:14px;background:linear-gradient(135deg,rgba(42,171,238,.18),rgba(124,92,255,.18));border:1px solid rgba(124,92,255,.25);color:#cfeaff}
+.value-card .v-icon svg{width:22px;height:22px}
+.value-card h3{font-size:1.08rem;margin-bottom:8px}
+.value-card p{color:var(--muted);font-size:.93rem;line-height:1.7}
+.offer-band{margin-top:26px;padding:24px 26px;border-radius:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(135deg,rgba(42,171,238,.16),rgba(124,92,255,.18));border:1px solid rgba(124,92,255,.28);box-shadow:0 18px 44px rgba(0,0,0,.2)}
+.offer-band h3{font-size:1.35rem;margin-bottom:6px}
+.offer-band p{color:#d9e3fb;max-width:700px}
+.offer-band .offer-actions{display:flex;gap:12px;flex-wrap:wrap;flex:none}
+.mini-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 0}
+.mini-step{padding:18px 18px 16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.mini-step .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:rgba(42,171,238,.16);color:#9edcff;font-weight:800;font-size:.8rem;margin-bottom:10px}
+.mini-step b{display:block;margin-bottom:4px;font-size:.96rem;color:#fff}
+.mini-step span{color:var(--muted);font-size:.84rem;line-height:1.6}
+.cta-strip{background:linear-gradient(140deg,rgba(42,171,238,.18),rgba(124,92,255,.24)),radial-gradient(700px circle at 20% 0%,rgba(34,229,193,.10),transparent 55%),var(--surface)}
+.cta-strip .cta-points{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 24px}
+.cta-strip .cta-points span{padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:.82rem;color:#dce7ff}
+.mobile-sticky-cta{display:none}
+@media (max-width: 980px){
+  .value-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-proof{grid-template-columns:1fr;max-width:560px}
+}
+@media (max-width: 640px){
+  .value-grid,.mini-steps{grid-template-columns:1fr}
+  .hero-proof{gap:10px}
+  .proof-card{padding:13px 14px}
+  .offer-band{flex-direction:column;align-items:flex-start;padding:20px}
+  .offer-band .offer-actions,.offer-band .offer-actions .btn{width:100%}
+  .offer-band .offer-actions .btn{justify-content:center}
+  .trust-strip-inner{padding:16px}
+  .hero-badges{gap:8px}
+  .hero-badge{width:100%;justify-content:flex-start}
+  .mobile-sticky-cta{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;gap:10px;padding:10px;border-radius:20px;background:rgba(10,12,22,.86);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px rgba(0,0,0,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transform:translateY(150%);opacity:0;pointer-events:none;transition:transform .28s ease,opacity .28s ease}
+  .mobile-sticky-cta.show{transform:translateY(0);opacity:1;pointer-events:auto}
+  .mobile-sticky-cta .btn{flex:1;justify-content:center;padding:14px 12px;font-size:.9rem}
+  .mobile-sticky-cta .btn-ghost{background:rgba(255,255,255,.06)}
+  body.has-sticky-cta{padding-bottom:96px}
+  #to-top{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion: reduce){
+  .read-progress{display:none}
+  .value-card,.mobile-sticky-cta{transition:none}
+}
+
 </style></head>
 <body>
-<div class="read-progress" aria-hidden="true"></div>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
 
 <!-- SVG-спрайт: иконки -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1045,6 +1113,7 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
 
 <div id="mobile-menu">
   <a href="#services">Услуги</a>
+  <a href="#benefits">Преимущества</a>
   <a href="#price">Стоимость</a>
   <a href="#order">Заказать</a>
   <a href="#process">Как работаем</a>
@@ -1080,6 +1149,29 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
           <span><svg><use href="#i-clock"/></svg>Работа 24/7</span>
           <span><svg><use href="#i-shield"/></svg>Цена фиксируется до старта</span>
         </div>
+        <div class="hero-badges reveal" style="--d:.36s">
+          <span class="hero-badge"><i></i>Под ключ: идея → запуск</span>
+          <span class="hero-badge"><i></i>Понятно объясняю без техножаргона</span>
+          <span class="hero-badge"><i></i>Можно начать с малого и масштабировать</span>
+        </div>
+        <div class="hero-proof reveal" style="--d:.42s">
+          <div class="proof-card">
+            <div class="proof-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg></div>
+            <b>Быстрый старт</b>
+            <span>Сначала делаем рабочий результат, который уже приносит пользу.</span>
+          </div>
+          <div class="proof-card">
+            <div class="proof-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M7 12h10M10 17h4"/></svg></div>
+            <b>Понятная смета</b>
+            <span>Цена и объём согласуются заранее — без внезапных доплат.</span>
+          </div>
+          <div class="proof-card">
+            <div class="proof-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 7v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-5"/></svg></div>
+            <b>Поддержка после запуска</b>
+            <span>Не исчезаю после сдачи: помогу с правками и развитием.</span>
+          </div>
+        </div>
+
       </div>
 
       <div class="phone-stage reveal-r" style="--d:.2s">
@@ -1195,6 +1287,21 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
     </div>
   </div>
 
+
+  <div class="trust-strip">
+    <div class="container">
+      <div class="trust-strip-inner reveal">
+        <div class="t-title">Сделаю так, чтобы проект выглядел дорого и работал на результат</div>
+        <div class="trust-pills">
+          <span class="trust-pill"><span>✦</span>Дизайн</span>
+          <span class="trust-pill"><span>✦</span>Логика</span>
+          <span class="trust-pill"><span>✦</span>Адаптив под телефон</span>
+          <span class="trust-pill"><span>✦</span>Запуск и поддержка</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- УСЛУГИ -->
   <section id="services">
     <div class="container">
@@ -1294,7 +1401,50 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
     </div>
   </section>
 
-    <!-- ОБО МНЕ -->
+  <!-- ПОЧЕМУ ВЫГОДНО -->
+  <section id="benefits">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">Почему это удобно</span>
+        <h2>Не просто «сделать сайт», а <span class="gr">решить задачу</span></h2>
+        <p>Цель — не красивая картинка сама по себе, а понятный результат: заявки, доверие, автоматизация и меньше рутины для вас.</p>
+      </div>
+      <div class="value-grid">
+        <div class="value-card reveal">
+          <div class="v-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M7 12h10M10 17h4"/></svg></div>
+          <h3>Структура, которая продаёт</h3>
+          <p>Покажу выгоду, сниму вопросы и подведу человека к кнопке: написать, оставить заявку или оплатить.</p>
+        </div>
+        <div class="value-card reveal" style="--d:.06s">
+          <div class="v-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 7v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4Z"/></svg></div>
+          <h3>Надёжно и аккуратно</h3>
+          <p>Чистая логика, понятные сценарии, нормальная работа на телефонах и после запуска — без «развалилось через неделю».</p>
+        </div>
+        <div class="value-card reveal" style="--d:.12s">
+          <div class="v-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg></div>
+          <h3>Быстро в работу</h3>
+          <p>Не затягиваю процесс: короткий бриф, понятные этапы, быстрые правки и фокус на запуск.</p>
+        </div>
+        <div class="value-card reveal" style="--d:.18s">
+          <div class="v-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/></svg></div>
+          <h3>Личный контакт</h3>
+          <p>Общаетесь напрямую со мной. Быстро отвечаю, предлагаю решения и говорю честно, что лучше для задачи.</p>
+        </div>
+      </div>
+      <div class="offer-band reveal">
+        <div>
+          <h3>Хотите эффектный сайт, который вызывает доверие?</h3>
+          <p>Соберу современный лендинг или бота под вашу задачу: красиво на ПК и телефоне, с понятной структурой и реальной пользой для бизнеса.</p>
+        </div>
+        <div class="offer-actions">
+          <a href="#order" class="btn btn-primary">Рассчитать стоимость</a>
+          <a href="#" class="btn btn-ghost" data-contact="max">Обсудить в MAX</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ОБО МНЕ -->
   <section id="about">
     <div class="about-art" aria-hidden="true"></div>
     <div class="container">
@@ -1461,6 +1611,12 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
         <h2>Как проходит <span class="gr">работа</span></h2>
         <p>Понятный процесс без сюрпризов.</p>
       </div>
+
+      <div class="mini-steps reveal">
+        <div class="mini-step"><span class="n">1</span><b>Созваниваться не обязательно</b><span>Достаточно переписки в MAX/Telegram — всё уточню сам.</span></div>
+        <div class="mini-step"><span class="n">2</span><b>Видите прогресс</b><span>Показываю промежуточные версии, чтобы результат не был сюрпризом.</span></div>
+        <div class="mini-step"><span class="n">3</span><b>Запуск под ключ</b><span>Помогу с запуском, проверю работу и останусь на связи.</span></div>
+      </div>
       <div class="timeline" id="timeline">
         <div class="tl-fill" id="tl-fill"></div>
         <div class="tl-item reveal"><span class="tl-num">1</span><h3>Бриф</h3><p>Обсуждаем задачу и что должен уметь сайт или бот. Бесплатно, в переписке.</p></div>
@@ -1568,9 +1724,18 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
       <div style="height:70px"></div>
 
       <div class="cta-strip reveal">
-        <h2>Есть задача? <span class="gr">Обсудим за пару минут</span></h2>
-        <p>Опишите, что должен делать бот или каким быть сайт — предложу решение и назову точную цену.</p>
-        <a href="#" class="btn btn-primary" data-contact="max"><img class="bico-svg" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjExMiAxMTIgNzc3IDc3NyI+PHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNTA4LjIxMSA4NzguMzI4Yy03NS4wMDcgMC0xMDkuODY0LTEwLjk1LTE3MC40NTMtNTQuNzUtMzguMzI1IDQ5LjI3NS0xNTkuNjg2IDg3Ljc4My0xNjQuOTc5IDIxLjkgMC00OS40NTYtMTAuOTUtOTEuMjQ4LTIzLjM2LTEzNi44NzMtMTQuNzgyLTU2LjIxLTMxLjU3Mi0xMTguODA3LTMxLjU3Mi0yMDkuNTA4IDAtMjE2LjYyNiAxNzcuNzU0LTM3OS41OTcgMzg4LjM1Ny0zNzkuNTk3IDIxMC43ODUgMCAzNzUuOTQ3IDE3MS4wMDEgMzc1Ljk0NyAzODEuNjA0LjcwNyAyMDcuMzQ2LTE2Ni41OTUgMzc2LjExOC0zNzMuOTQgMzc3LjIyNG0zLjEwMy01NzEuNTg1Yy0xMDIuNTY0LTUuMjkyLTE4Mi40OTkgNjUuNy0yMDAuMjAxIDE3Ny4wMjQtMTQuNiA5Mi4xNjIgMTEuMzE1IDIwNC4zOTggMzMuMzk3IDIxMC4yMzggMTAuNTg1IDIuNTU1IDM3LjIzLTE4Ljk4IDUzLjgzNy0zNS41ODdhMTg5LjggMTg5LjggMCAwIDAgOTIuNzEgMzMuMDMyYzEwNi4yNzMgNS4xMTIgMTk3LjA4LTc1Ljc5NCAyMDQuMjE1LTE4MS45NSA0LjE1NC0xMDYuMzgyLTc3LjY3LTE5Ni40ODYtMTgzLjk1OC0yMDIuNTc0WiIvPjwvc3ZnPg==" alt="">Написать в MAX</a>
+        <h2>Есть задача? <span class="gr">Сделаем красиво и по делу</span></h2>
+        <p>Опишите, что должен делать бот или каким быть сайт — предложу решение, структуру и назову точную цену.</p>
+        <div class="cta-points">
+          <span>Бесплатный бриф</span>
+          <span>Цена до старта</span>
+          <span>Адаптив под телефон</span>
+          <span>Поддержка после запуска</span>
+        </div>
+        <div class="btn-row" style="justify-content:center">
+          <a href="#" class="btn btn-primary" data-contact="max"><img class="bico-svg" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjExMiAxMTIgNzc3IDc3NyI+PHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNTA4LjIxMSA4NzguMzI4Yy03NS4wMDcgMC0xMDkuODY0LTEwLjk1LTE3MC40NTMtNTQuNzUtMzguMzI1IDQ5LjI3NS0xNTkuNjg2IDg3Ljc4My0xNjQuOTc5IDIxLjkgMC00OS40NTYtMTAuOTUtOTEuMjQ4LTIzLjM2LTEzNi44NzMtMTQuNzgyLTU2LjIxLTMxLjU3Mi0xMTguODA3LTMxLjU3Mi0yMDkuNTA4IDAtMjE2LjYyNiAxNzcuNzU0LTM3OS41OTcgMzg4LjM1Ny0zNzkuNTk3IDIxMC43ODUgMCAzNzUuOTQ3IDE3MS4wMDEgMzc1Ljk0NyAzODEuNjA0LjcwNyAyMDcuMzQ2LTE2Ni41OTUgMzc2LjExOC0zNzMuOTQgMzc3LjIyNG0zLjEwMy01NzEuNTg1Yy0xMDIuNTY0LTUuMjkyLTE4Mi40OTkgNjUuNy0yMDAuMjAxIDE3Ny4wMjQtMTQuNiA5Mi4xNjIgMTEuMzE1IDIwNC4zOTggMzMuMzk3IDIxMC4yMzggMTAuNTg1IDIuNTU1IDM3LjIzLTE4Ljk4IDUzLjgzNy0zNS41ODdhMTg5LjggMTg5LjggMCAwIDAgOTIuNzEgMzMuMDMyYzEwNi4yNzMgNS4xMTIgMTk3LjA4LTc1Ljc5NCAyMDQuMjE1LTE4MS45NSA0LjE1NC0xMDYuMzgyLTc3LjY3LTE5Ni40ODYtMTgzLjk1OC0yMDIuNTc0WiIvPjwvc3ZnPg==" alt="">Написать в MAX</a>
+          <a href="#order" class="btn btn-ghost">Оставить заявку</a>
+        </div>
       </div>
     </div>
         <!-- ФОРМА ЗАЯВКИ -->
@@ -1640,6 +1805,11 @@ header.scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;h
   </div>
 </div>
 
+
+<div class="mobile-sticky-cta" id="mobileStickyCta" aria-label="Быстрые действия">
+  <a href="#" class="btn btn-primary" data-contact="max">Написать</a>
+  <a href="#order" class="btn btn-ghost">Заказать</a>
+</div>
 <button id="to-top" aria-label="Наверх"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <script>
@@ -1683,11 +1853,19 @@ document.querySelectorAll('[data-contact]').forEach(a=>{
 
 /* прогресс-бар + шапка + кнопка наверх + scroll-spy */
 const header=document.getElementById('header'),bar=document.getElementById('progress'),toTop=document.getElementById('to-top');
+const readProgress=document.getElementById('readProgress'),mobileSticky=document.getElementById('mobileStickyCta');
 const spyLinks=[...document.querySelectorAll('.nav-links a')];
 const spySections=spyLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
 function onScroll(){
   const st=scrollY,h=document.documentElement.scrollHeight-innerHeight;
-  bar.style.width=(st/h*100)+'%';
+  const pct=(h>0?(st/h)*100:0);
+  bar.style.width=pct+'%';
+  if(readProgress&&!matchMedia('(prefers-reduced-motion: reduce)').matches){readProgress.style.transform='scaleX('+(pct/100)+')';}
+  if(mobileSticky){
+    const phone=matchMedia('(max-width: 640px)').matches;
+    mobileSticky.classList.toggle('show',phone&&st>520&&st<(h-320));
+    document.body.classList.toggle('has-sticky-cta',phone);
+  }
   header.classList.toggle('scrolled',st>30);
   toTop.classList.toggle('show',st>600);
   let cur=null;
@@ -1695,6 +1873,7 @@ function onScroll(){
   spyLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
 }
 addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('resize',()=>{const phone=matchMedia('(max-width: 640px)').matches;document.body.classList.toggle('has-sticky-cta',phone);if(!phone&&mobileSticky)mobileSticky.classList.remove('show');onScroll();},{passive:true});
 toTop.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 
 /* бургер */
