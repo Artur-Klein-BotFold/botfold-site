@@ -9,14 +9,14 @@
   var CSS = `
   .bfc-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
     background:rgba(6,8,22,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    animation:bfcFade .22s ease both;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:inherit;overscroll-behavior:contain}
+    animation:bfcFade .28s cubic-bezier(.22,1,.36,1) both;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:inherit;overscroll-behavior:contain}
   .bfc-win{width:min(690px,96vw);height:min(780px,92vh);display:flex;flex-direction:column;overflow:hidden;
     border-radius:24px;border:1px solid rgba(255,255,255,.18);
     background:linear-gradient(158deg,rgba(38,30,72,.97),rgba(12,14,30,.98));
     box-shadow:0 32px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09);
-    animation:bfcOpen .3s cubic-bezier(.2,.9,.25,1) both}
+    animation:bfcOpen .42s cubic-bezier(.22,1,.36,1) both}
   @keyframes bfcFade{from{opacity:0}to{opacity:1}}
-  @keyframes bfcOpen{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes bfcOpen{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
   .bfc-head{display:flex;align-items:center;gap:12px;padding:16px 18px;flex:0 0 auto;
     background:linear-gradient(110deg,#229ed9,#6c5ce7,#a05cf6,#229ed9);background-size:300% 100%;
     animation:bfcFlow 12s linear infinite;color:#fff}
@@ -44,8 +44,8 @@
   .bfc-empty{align-self:center;text-align:center;color:#8f98b5;font-size:13px;line-height:1.6;margin:auto 0}
   .bfc-empty b{display:block;font-size:26px;margin-bottom:8px;opacity:.8}
   .bfc-m{max-width:80%;padding:10px 13px 8px;border-radius:16px;font-size:13.5px;line-height:1.5;
-    word-break:break-word;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:bfcMsg .26s ease both}
-  @keyframes bfcMsg{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+    word-break:break-word;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:bfcMsg .34s cubic-bezier(.22,1,.36,1) both}
+  @keyframes bfcMsg{from{opacity:0;transform:translateY(10px) scale(.98);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
   .bfc-mine{align-self:flex-end;color:#fff;border-bottom-right-radius:5px;
     background:linear-gradient(125deg,#2aabee,#7c5cff,#2aabee);background-size:200% 100%;
     animation:bfcMsg .26s ease both,bfcFlow 9s linear infinite}

@@ -60,6 +60,16 @@ button:disabled{opacity:.55;cursor:default;transform:none}
   .actions{flex-direction:column}
   button{min-width:0;width:100%}
 }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* motion polish */
+.btn,.card,.order-card,.project-card,.staff-card,.review-card,.stat,.badge,.nav a,.tab,.filter-btn,.pill,.msg,.row-item{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1),background-color .3s ease,border-color .3s ease,color .25s ease,opacity .25s ease,filter .3s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.card:hover,.order-card:hover,.project-card:hover,.staff-card:hover,.review-card:hover,.stat:hover{transform:translateY(-4px)}
+input,select,textarea{transition:border-color .3s ease,box-shadow .3s ease,background-color .3s ease,transform .2s ease}
+input:focus,select:focus,textarea:focus{transform:translateY(-1px)}
+@media (pointer:coarse){.btn:hover,.card:hover,.order-card:hover,.project-card:hover,.staff-card:hover,.review-card:hover,.stat:hover{transform:none}}
 </style>
 </head>
 <body>
